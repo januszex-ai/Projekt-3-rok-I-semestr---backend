@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ListReportsRequest;
 use App\Http\Resources\ReportMarkerResource;
+use App\Http\Resources\ReportResource;
 use App\Models\Report;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class ReportController extends Controller
 {
@@ -38,5 +40,21 @@ class ReportController extends Controller
             ->get();
 
         return ReportMarkerResource::collection($reports);
+    }
+
+    /**
+     * Show public report details.
+     *
+     * Everything a guest may see about one report. Rejected reports respond 404.
+     *
+     * @unauthenticated
+     */
+    public function show(Report $report): ReportResource
+    {
+        if (Gate::denies('view', $report)) {
+            abort(404);
+        }
+
+        return new ReportResource($report->load('category'));
     }
 }
