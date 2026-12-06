@@ -25,7 +25,7 @@ class ReportFactory extends Factory
         return [
             'author_id' => User::factory(),
             'category_id' => Category::factory(),
-            'description' => fake()->realText(200),
+            'description' => fake()->text(500), // not realText(): it builds a large Markov index per Faker instance
             'location' => new Point(
                 fake()->randomFloat(7, $bbox['min_lat'], $bbox['max_lat']),
                 fake()->randomFloat(7, $bbox['min_lng'], $bbox['max_lng']),
