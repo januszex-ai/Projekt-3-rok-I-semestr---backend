@@ -2,7 +2,7 @@
 
 return [
 
-    'paths' => ['api/*'],
+    'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['*'],
 
@@ -16,6 +16,7 @@ return [
 
     'max_age' => 0,
 
-    'supports_credentials' => false,
+    // Required for Sanctum SPA cookie auth: the browser sends the session and XSRF cookies.
+    'supports_credentials' => true,
 
 ];
