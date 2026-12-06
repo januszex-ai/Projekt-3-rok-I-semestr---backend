@@ -30,4 +30,11 @@ return [
      * Login rate limit (POST /api/v1/auth/login), per e-mail + IP.
      */
     'login_attempts_per_minute' => 5,
+
+    /*
+     * SPA page the Google sign-in callback redirects to, with `?status=success`
+     * or `?status=error&reason=<code>` (see GoogleAuthController).
+     */
+    'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/'),
+    'google_frontend_callback_path' => '/auth/google/callback',
 ];
