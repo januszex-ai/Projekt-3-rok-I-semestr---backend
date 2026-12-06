@@ -39,7 +39,15 @@ Aplikacja webowa umożliwiająca mieszkańcom zgłaszanie problemów z infrastru
 
 # Backend
 
-REST API projektu zbudowane w Laravel, uruchamiane w kontenerach Docker (PHP-FPM, Nginx, MySQL).
+REST API projektu zbudowane w Laravel, uruchamiane w kontenerach Docker:
+
+| Serwis | Rola |
+|---|---|
+| `app` | PHP-FPM z aplikacją Laravel |
+| `nginx` | serwer HTTP (port `APP_PORT`) |
+| `mysql` | baza MySQL 8.4 (`backend` + testowa `backend_testing`) |
+| `queue` | worker kolejki (`php artisan queue:work`, kolejka `database`) |
+| `mailpit` | lokalna skrzynka SMTP do podglądu wysyłanych maili (panel na porcie `FORWARD_MAILPIT_DASHBOARD_PORT`) |
 
 ## Wymagania
 - Git
@@ -55,8 +63,20 @@ docker compose up -d --build
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate
+docker compose exec app php artisan storage:link   # publiczny dostęp do zdjęć z dysku `public`
+docker compose restart queue                       # worker startuje dopiero po composer install i key:generate
 ```
-Aplikacja: http://localhost:8000 · Health check: http://localhost:8000/api/v1/health
+Aplikacja: http://localhost:8000 · Health check: http://localhost:8000/api/v1/health · Mailpit: http://localhost:8025
+
+### Maile i kolejka
+- Wszystkie maile wysyłane lokalnie trafiają do Mailpit (http://localhost:8025) – nic nie wychodzi na zewnątrz.
+- Zadania w tle (maile, powiadomienia) obsługuje serwis `queue`. Worker trzyma kod w pamięci, więc **po zmianach w kodzie** uruchom `docker compose restart queue`.
+- Logi workera: `docker compose logs -f queue`.
+- Test wysyłki maila:
+  ```bash
+  docker compose exec app php artisan tinker --execute="Mail::raw('Test MENEL', fn (\$m) => \$m->to('test@example.com')->subject('Test'));"
+  ```
+  Wiadomość „Test” powinna pojawić się w Mailpit.
 
 ## Zmienne środowiskowe
 | Zmienna | Opis | Domyślnie |
@@ -65,8 +85,13 @@ Aplikacja: http://localhost:8000 · Health check: http://localhost:8000/api/v1/h
 | `FRONTEND_URL` | adres frontendu dopuszczony przez CORS | `http://localhost:5173` |
 | `APP_PORT` | port aplikacji na hoście | `8000` |
 | `FORWARD_DB_PORT` | port MySQL na hoście | `3306` |
+| `FORWARD_MAILPIT_DASHBOARD_PORT` | port panelu Mailpit na hoście | `8025` |
 | `UID` / `GID` | identyfikatory użytkownika hosta (uprawnienia plików) | `1000` |
 | `DB_*` | dane dostępowe bazy MySQL w kontenerze | patrz `.env.example` |
+| `QUEUE_CONNECTION` | sterownik kolejki | `database` |
+| `MAIL_MAILER` | sposób wysyłki maili | `smtp` |
+| `MAIL_HOST` / `MAIL_PORT` | serwer SMTP (lokalnie Mailpit w sieci Compose) | `mailpit` / `1025` |
+| `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME` | nadawca maili | `no-reply@menel.local` / `APP_NAME` |
 
 ## Przydatne polecenia
 | Polecenie | Opis |
@@ -76,6 +101,8 @@ Aplikacja: http://localhost:8000 · Health check: http://localhost:8000/api/v1/h
 | `docker compose exec app php artisan <polecenie>` | Artisan |
 | `docker compose exec app composer <polecenie>` | Composer |
 | `docker compose logs -f app` | logi aplikacji |
+| `docker compose logs -f queue` | logi workera kolejki |
+| `docker compose restart queue` | przeładowanie workera po zmianach w kodzie |
 | `docker compose down -v` | zatrzymanie i **usunięcie danych bazy** |
 
 ## Jakość kodu
