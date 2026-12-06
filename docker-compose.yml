@@ -24,6 +24,29 @@ services:
     depends_on:
       - app
 
+  queue:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    container_name: backend-queue
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=90"]
+    # Restart on crash, e.g. before `composer install` / `key:generate` on a fresh clone.
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:v1.34
+    container_name: backend-mailpit
+    ports:
+      - "${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025"
+
   mysql:
     image: mysql:8.4
     container_name: backend-mysql
