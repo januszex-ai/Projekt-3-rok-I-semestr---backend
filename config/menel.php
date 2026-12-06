@@ -11,4 +11,9 @@ return [
         'min_lng' => 16.05,
         'max_lng' => 16.28,
     ],
+
+    /*
+     * Maximum number of markers returned by GET /api/v1/reports (map, not paginated).
+     */
+    'map_marker_limit' => 500,
 ];
