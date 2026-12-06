@@ -78,6 +78,22 @@ Aplikacja: http://localhost:8000 · Health check: http://localhost:8000/api/v1/h
   ```
   Wiadomość „Test” powinna pojawić się w Mailpit.
 
+## Dokumentacja API (OpenAPI)
+Dokumentację generuje [Scramble](https://scramble.dedoc.co) bezpośrednio z kodu (trasy, FormRequesty, API Resources, typy zwracane) – nie piszemy ręcznie pliku YAML.
+
+| Adres | Zawartość |
+|---|---|
+| http://localhost:8000/docs/api | interaktywny podgląd (UI) |
+| http://localhost:8000/docs/api.json | specyfikacja OpenAPI 3.1 (JSON) |
+
+Dokumentacja jest dostępna tylko przy `APP_ENV=local` lub `staging` (gate `viewApiDocs` w `AppServiceProvider`); w innych środowiskach zwraca 403.
+
+Eksport specyfikacji do pliku `openapi.json` w katalogu projektu (np. dla frontendu lub generatora klienta):
+```bash
+docker compose exec app php artisan scramble:export --path=openapi.json
+```
+Uwierzytelnianie Sanctum (ciasteczko sesji + nagłówek `X-XSRF-TOKEN`) jest opisane w specyfikacji jako schemat `sanctumCookie` – konfiguracja w `config/scramble.php` (`security_strategy`) i `app/OpenApi/SanctumCookieSecurityStrategy.php`.
+
 ## Zmienne środowiskowe
 | Zmienna | Opis | Domyślnie |
 |---|---|---|
