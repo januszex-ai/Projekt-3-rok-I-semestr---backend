@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Models;
+
+use App\Casts\PointCast;
+use App\Enums\ReportStatus;
+use App\ValueObjects\Point;
+use Database\Factories\ReportFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Status, assignee, rejection reason and resolved_at are intentionally not fillable:
+ * they change only through domain actions (ChangeReportStatus).
+ *
+ * @property Point $location
+ * @property ReportStatus $status
+ * @property-read float $lat
+ * @property-read float $lng
+ */
+#[Fillable(['category_id', 'description', 'location'])]
+class Report extends Model
+{
+    /** @use HasFactory<ReportFactory> */
+    use HasFactory;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'submitted',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'location' => PointCast::class,
+            'status' => ReportStatus::class,
+            'resolved_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    /**
+     * @return BelongsTo<Category, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to_id');
+    }
+
+    /**
+     * @return HasMany<ReportStatusChange, $this>
+     */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(ReportStatusChange::class);
+    }
+
+    /**
+     * @return Attribute<float, never>
+     */
+    protected function lat(): Attribute
+    {
+        return Attribute::get(fn (): float => $this->location->lat);
+    }
+
+    /**
+     * @return Attribute<float, never>
+     */
+    protected function lng(): Attribute
+    {
+        return Attribute::get(fn (): float => $this->location->lng);
+    }
+
+    /**
+     * Reports inside a lat/lng bounding box (uses the SPATIAL INDEX).
+     *
+     * @param  Builder<Report>  $query
+     */
+    public function scopeWithinBbox(Builder $query, float $minLat, float $minLng, float $maxLat, float $maxLng): void
+    {
+        $polygon = sprintf(
+            'POLYGON((%2$.7F %1$.7F, %4$.7F %1$.7F, %4$.7F %3$.7F, %2$.7F %3$.7F, %2$.7F %1$.7F))',
+            $minLat, $minLng, $maxLat, $maxLng,
+        );
+
+        $query->whereRaw("MBRContains(ST_GeomFromText(?, 4326, 'axis-order=long-lat'), location)", [$polygon]);
+    }
+
+    /**
+     * Reports within $radius metres of a point (great-circle distance).
+     *
+     * @param  Builder<Report>  $query
+     */
+    public function scopeNearby(Builder $query, Point $point, float $radius): void
+    {
+        $query->whereRaw(
+            "ST_Distance_Sphere(location, ST_GeomFromText(?, 4326, 'axis-order=long-lat')) <= ?",
+            [$point->toWkt(), $radius],
+        );
+    }
+}
