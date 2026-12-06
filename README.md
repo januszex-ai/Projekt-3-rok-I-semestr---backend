@@ -94,11 +94,22 @@ docker compose exec app php artisan scramble:export --path=openapi.json
 ```
 Uwierzytelnianie Sanctum (ciasteczko sesji + nagłówek `X-XSRF-TOKEN`) jest opisane w specyfikacji jako schemat `sanctumCookie` – konfiguracja w `config/scramble.php` (`security_strategy`) i `app/OpenApi/SanctumCookieSecurityStrategy.php`.
 
+## Uwierzytelnianie (Sanctum SPA)
+
+API używa sesji w ciasteczku (Laravel Sanctum, tryb SPA), bez tokenów Bearer. Frontend musi działać z domeny z listy `SANCTUM_STATEFUL_DOMAINS` (domyślnie m.in. host z `FRONTEND_URL`) i wysyłać żądania z `credentials: 'include'` (axios: `withCredentials: true`, `withXSRFToken: true`).
+
+1. `GET /sanctum/csrf-cookie` ustawia ciasteczko `XSRF-TOKEN`.
+2. `POST /api/v1/auth/login` (`email`, `password`, opcjonalnie `remember`) albo `POST /api/v1/auth/register`, z nagłówkiem `X-XSRF-TOKEN` (wartość ciasteczka).
+3. `GET /api/v1/auth/me` zwraca zalogowanego użytkownika, `POST /api/v1/auth/logout` kończy sesję.
+
+Logowanie ma limit 5 prób na minutę (dla pary e-mail + IP). Żądanie spoza domen frontendu (bez nagłówka `Origin`/`Referer`) dostaje 400.
+
 ## Zmienne środowiskowe
 | Zmienna | Opis | Domyślnie |
 |---|---|---|
 | `APP_URL` | adres backendu | `http://localhost:8000` |
-| `FRONTEND_URL` | adres frontendu dopuszczony przez CORS | `http://localhost:5173` |
+| `FRONTEND_URL` | adres frontendu dopuszczony przez CORS (z ciasteczkami) i domyślnie dodany do domen Sanctum | `http://localhost:5173` |
+| `SANCTUM_STATEFUL_DOMAINS` | lista hostów (z portem, po przecinku), które dostają uwierzytelnianie ciasteczkiem Sanctum; puste = `localhost`, `127.0.0.1`, host z `APP_URL` i z `FRONTEND_URL` | puste |
 | `SEED_ADMIN_EMAIL` | e-mail testowego administratora tworzonego przez `AdminSeeder` | `admin@menel.local` |
 | `SEED_ADMIN_PASSWORD` | hasło testowego administratora; poza `local`/`testing` wymagane (bez niego seeder pomija konto), lokalnie domyślnie `password` | puste |
 | `APP_PORT` | port aplikacji na hoście | `8000` |
