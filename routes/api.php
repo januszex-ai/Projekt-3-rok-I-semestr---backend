@@ -2,9 +2,14 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReportController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 Route::prefix('v1')->group(function () {
     Route::get('/health', HealthController::class);
@@ -18,4 +23,14 @@ Route::prefix('v1')->group(function () {
         Route::post('/logout', 'logout')->middleware('auth:sanctum')->name('logout');
         Route::get('/me', 'me')->middleware(['auth:sanctum', 'active'])->name('me');
     });
+
+    // Full-page browser redirects (the callback comes from Google, without an SPA Origin/Referer), so they
+    // always start the session themselves instead of relying on Sanctum's stateful-domain detection.
+    Route::prefix('auth/google')->name('auth.google.')->controller(GoogleAuthController::class)
+        ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+        ->middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class])
+        ->group(function () {
+            Route::get('/redirect', 'redirect')->name('redirect');
+            Route::get('/callback', 'callback')->name('callback');
+        });
 });
