@@ -135,7 +135,11 @@ docker compose exec app composer ci
 | `composer analyse` | analiza statyczna (Larastan) |
 | `composer test` | testy (MySQL, baza `backend_testing`) |
 
-Testy korzystają z osobnej bazy `backend_testing`, tworzonej automatycznie przy pierwszym starcie kontenera MySQL.
+Testy korzystają z osobnej bazy `backend_testing` na MySQL 8.4 (nie SQLite – funkcje przestrzenne `ST_*` nie istnieją w SQLite). Baza jest tworzona automatycznie przez skrypt `docker/mysql/init/01-create-testing-database.sh`, ale **tylko przy pierwszym starcie z pustym wolumenem**. Jeśli Twój wolumen MySQL powstał wcześniej (testy kończą się błędem `Access denied ... to database 'backend_testing'`), uruchom skrypt jednorazowo – bez kasowania danych:
+
+```bash
+docker compose exec mysql bash /docker-entrypoint-initdb.d/01-create-testing-database.sh
+```
 
 ##Współpraca
 
