@@ -7,6 +7,9 @@ services:
         UID: ${UID:-1000}
         GID: ${GID:-1000}
     container_name: backend-app
+    environment:
+      # www-data's default HOME (/var/www) is owned by root; tinker (PsySH) needs a writable config dir.
+      HOME: /tmp
     volumes:
       - .:/var/www/html
     depends_on:
