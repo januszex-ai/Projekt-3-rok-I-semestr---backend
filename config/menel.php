@@ -25,4 +25,9 @@ return [
         'email' => env('SEED_ADMIN_EMAIL', 'admin@menel.local'),
         'password' => env('SEED_ADMIN_PASSWORD'),
     ],
+
+    /*
+     * Login rate limit (POST /api/v1/auth/login), per e-mail + IP.
+     */
+    'login_attempts_per_minute' => 5,
 ];
