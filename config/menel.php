@@ -16,4 +16,13 @@ return [
      * Maximum number of markers returned by GET /api/v1/reports (map, not paginated).
      */
     'map_marker_limit' => 500,
+
+    /*
+     * Test admin created by AdminSeeder. Set SEED_ADMIN_PASSWORD outside local/testing;
+     * without it the seeder falls back to "password" only on local/testing and skips elsewhere.
+     */
+    'seed_admin' => [
+        'email' => env('SEED_ADMIN_EMAIL', 'admin@menel.local'),
+        'password' => env('SEED_ADMIN_PASSWORD'),
+    ],
 ];

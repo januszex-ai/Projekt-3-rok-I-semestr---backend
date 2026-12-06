@@ -99,6 +99,8 @@ Uwierzytelnianie Sanctum (ciasteczko sesji + nagłówek `X-XSRF-TOKEN`) jest opi
 |---|---|---|
 | `APP_URL` | adres backendu | `http://localhost:8000` |
 | `FRONTEND_URL` | adres frontendu dopuszczony przez CORS | `http://localhost:5173` |
+| `SEED_ADMIN_EMAIL` | e-mail testowego administratora tworzonego przez `AdminSeeder` | `admin@menel.local` |
+| `SEED_ADMIN_PASSWORD` | hasło testowego administratora; poza `local`/`testing` wymagane (bez niego seeder pomija konto), lokalnie domyślnie `password` | puste |
 | `APP_PORT` | port aplikacji na hoście | `8000` |
 | `FORWARD_DB_PORT` | port MySQL na hoście | `3306` |
 | `FORWARD_MAILPIT_DASHBOARD_PORT` | port panelu Mailpit na hoście | `8025` |
