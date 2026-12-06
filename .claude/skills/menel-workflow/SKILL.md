@@ -8,16 +8,17 @@ argument-hint: "<numer-issue> | next | all"
 
 Projekt: platforma zgłaszania usterek miejskich (PPSI2 + PIG + WDZPD).
 Organizacja: `januszex-ai`, tablica: GitHub Projects `januszex-ai/1`.
-Repozytoria: backend (Laravel + PostgreSQL/PostGIS w Dockerze), frontend (React + Vite + TS + Tailwind + Shadcn + mapcn + Storybook), docs (WDZPD, `zaliczenie/`, Astro Starlight).
+Repozytoria: backend (Laravel 13 + MySQL 8.4 w Dockerze; szczegółowe reguły w `CLAUDE.md` repo backend), frontend (React + Vite + TS + Tailwind + Shadcn + mapcn + Storybook), docs (WDZPD, `zaliczenie/`, Astro Starlight).
 
 Argument: `$ARGUMENTS`
 
 ## 1. Źródła prawdy (w tej kolejności)
 
 1. Treść issue: zakres, kryteria akceptacji, komentarze.
-2. Aktualny kod w repo oraz ADR-y w repo docs (`zaliczenie/`).
-3. `CONTRIBUTING.md` organizacji (repo `januszex-ai/.github`) – streszczony niżej.
-4. Tablica Miro (backlog/plan) – to plan, nie specyfikacja. Jeśli kłóci się z 1–2 (np. Miro mówi Laravel 11, repo ma inną wersję), idź za repo i opisz rozbieżność w PR.
+2. `CLAUDE.md` w bieżącym repo – ma pierwszeństwo przed tym skillem w sprawach technicznych danego repo (stack, konwencje, testy).
+3. Aktualny kod w repo oraz ADR-y w repo docs (`zaliczenie/`).
+4. `CONTRIBUTING.md` organizacji (repo `januszex-ai/.github`) – streszczony niżej.
+5. Tablica Miro (backlog/plan) – **nieaktualny** plan, nie specyfikacja (PostgreSQL/PostGIS, MinIO, Laravel 11, wykonawcy – wszystko odrzucone). Jeśli kłóci się z 1–4, idź za repo i opisz rozbieżność w PR.
 
 Jeśli issue jest sprzeczne z ADR, nie implementuj po cichu: skomentuj issue (po angielsku) i pomiń je.
 
@@ -132,18 +133,21 @@ Issue zamyka się samo przez `Closes #N` – nie zamykaj issues ręcznie.
 
 ## 5. Zasady per repo
 
-### Backend (Laravel, Docker)
-- Wszystko przez kontener, nie instaluj PHP/Composera na hoście (bootstrap Laravel Boost z CLAUDE.md wykonuj tylko w kontenerze i tylko gdy issue tego dotyczy):
+### Backend (Laravel 13, MySQL 8.4, Docker)
+**Pełne reguły są w `CLAUDE.md` repo backend – przeczytaj go przed każdym issue.** Najważniejsze:
+- Wszystko przez kontener, nie instaluj PHP/Composera na hoście i nie uruchamiaj bootstrapu Laravel Boost (`curl … php.new`):
   ```bash
   docker compose exec -T app php artisan test
-  docker compose exec -T app ./vendor/bin/pint --dirty     # formatowanie PSR-12
+  docker compose exec -T app ./vendor/bin/pint --dirty     # formatowanie (preset Laravel)
   docker compose exec -T app ./vendor/bin/pint --test      # musi przejść przed PR
   ```
-- API pod `/api/v1/...`, walidacja w `FormRequest`, odpowiedzi przez API Resources, autoryzacja przez Policies/Gates. Błędy API jako JSON (już skonfigurowane w `bootstrap/app.php`).
-- Nowa zmiana schematu = nowa migracja. Nigdy nie edytuj migracji, która jest już na `main`. Zapytania przestrzenne przez PostGIS (`ST_DWithin`, indeks GIST) zgodnie z ADR.
-- Każdy nowy/zmieniony endpoint: feature test (happy path + błąd walidacji + brak uprawnień) i aktualizacja specyfikacji OpenAPI.
+- Stack: MySQL 8.4 (`POINT SRID 4326` + `SPATIAL INDEX`, `ST_Distance_Sphere`, `MBRContains`, zawsze `axis-order=long-lat`), Sanctum SPA cookie auth, Scramble (OpenAPI z kodu pod `/docs/api`), PHPUnit 12, Mailpit, kolejka `database`, zdjęcia na dysku `public`. **Bez** PostGIS, MinIO, Pest, Bearer tokenów.
+- Testy działają na MySQL (`backend_testing`), nie na SQLite – funkcje przestrzenne nie istnieją w SQLite.
+- API pod `/api/v1/...` (`/staff/...` dla urzędu, `/admin/...` dla admina), walidacja w `FormRequest`, odpowiedzi przez API Resources, autoryzacja przez middleware `role` + Policies. Błędy API jako JSON (`bootstrap/app.php`), naruszenie reguły biznesowej = 422.
+- Role: `resident` / `officer` / `admin`. Statusy i dozwolone przejścia tylko wg tabeli w `CLAUDE.md`; każda zmiana statusu przez `App\Actions\ChangeReportStatus`.
+- Tabelę tworzy wyłącznie issue wskazane w mapie tabel w `CLAUDE.md`. Nowa zmiana schematu = nowa migracja; nigdy nie edytuj migracji, która jest już na `main`.
+- Każdy nowy/zmieniony endpoint: feature test (happy path + 422 + 401 + 403 + reguły z kryteriów akceptacji) i sprawdzenie, że jest poprawnie widoczny w `/docs/api` (Scramble – bez ręcznego `openapi.yaml`).
 - Nowa zmienna środowiskowa → `.env.example` + tabela zmiennych w README.
-- Role: Użytkownik / Pracownik urzędu / Administrator – sprawdzaj uprawnienia zgodnie z `opis.md`/ADR.
 
 ### Frontend (React + Vite + TS)
 - Uruchom skrypty, które istnieją w `package.json` (sprawdź najpierw): `lint`, `type-check`/`typecheck`, `test`, `build`, `build-storybook`. ESLint + Prettier muszą przejść.
