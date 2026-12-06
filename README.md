@@ -104,12 +104,25 @@ API używa sesji w ciasteczku (Laravel Sanctum, tryb SPA), bez tokenów Bearer. 
 
 Logowanie ma limit 5 prób na minutę (dla pary e-mail + IP). Żądanie spoza domen frontendu (bez nagłówka `Origin`/`Referer`) dostaje 400.
 
+### Logowanie przez Google
+
+1. W Google Cloud Console utwórz klienta OAuth typu „Web application” i dodaj „Authorized redirect URI” równy `GOOGLE_REDIRECT_URI` (lokalnie `http://localhost:8000/api/v1/auth/google/callback`).
+2. Wpisz `GOOGLE_CLIENT_ID` i `GOOGLE_CLIENT_SECRET` do `.env`, potem `docker compose exec app php artisan config:clear`.
+3. Frontend otwiera w przeglądarce (link lub `window.location`, nie axios) `GET /api/v1/auth/google/redirect`. Po zgodzie Google wraca na `/callback`, a backend przekierowuje na `{FRONTEND_URL}/auth/google/callback`:
+   - `?status=success`: sesja ustawiona, frontend pobiera użytkownika z `GET /api/v1/auth/me`;
+   - `?status=error&reason=...`: `cancelled`, `invalid_state`, `email_unverified`, `account_inactive` albo `failed`.
+
+Konto szukane jest po `google_id`, potem po e-mailu potwierdzonym przez Google (konto zostaje powiązane, hasło działa dalej); w innym wypadku powstaje nowy mieszkaniec bez hasła.
+
 ## Zmienne środowiskowe
 | Zmienna | Opis | Domyślnie |
 |---|---|---|
 | `APP_URL` | adres backendu | `http://localhost:8000` |
 | `FRONTEND_URL` | adres frontendu dopuszczony przez CORS (z ciasteczkami) i domyślnie dodany do domen Sanctum | `http://localhost:5173` |
 | `SANCTUM_STATEFUL_DOMAINS` | lista hostów (z portem, po przecinku), które dostają uwierzytelnianie ciasteczkiem Sanctum; puste = `localhost`, `127.0.0.1`, host z `APP_URL` i z `FRONTEND_URL` | puste |
+| `GOOGLE_CLIENT_ID` | ID klienta OAuth Google (Google Cloud Console → Credentials) | puste |
+| `GOOGLE_CLIENT_SECRET` | sekret klienta OAuth Google; tylko w `.env`, nigdy w repo | puste |
+| `GOOGLE_REDIRECT_URI` | adres callbacku zarejestrowany w Google jako „Authorized redirect URI” | `${APP_URL}/api/v1/auth/google/callback` |
 | `SEED_ADMIN_EMAIL` | e-mail testowego administratora tworzonego przez `AdminSeeder` | `admin@menel.local` |
 | `SEED_ADMIN_PASSWORD` | hasło testowego administratora; poza `local`/`testing` wymagane (bez niego seeder pomija konto), lokalnie domyślnie `password` | puste |
 | `APP_PORT` | port aplikacji na hoście | `8000` |
