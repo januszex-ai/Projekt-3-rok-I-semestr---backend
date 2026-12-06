@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\SubmitReport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ListReportsRequest;
+use App\Http\Requests\StoreReportRequest;
 use App\Http\Resources\ReportMarkerResource;
 use App\Http\Resources\ReportResource;
 use App\Models\Report;
+use App\Models\User;
+use App\ValueObjects\Point;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 
@@ -56,5 +61,26 @@ class ReportController extends Controller
         }
 
         return new ReportResource($report->load('category'));
+    }
+
+    /**
+     * Submit a report.
+     *
+     * Creates a report in status `submitted` for the signed-in user (author), with the first
+     * status-history entry. Requires an active account (inactive → 403).
+     */
+    public function store(StoreReportRequest $request, SubmitReport $submitReport): JsonResponse
+    {
+        /** @var User $author */
+        $author = $request->user();
+
+        $report = $submitReport->handle(
+            $author,
+            $request->integer('category_id'),
+            new Point($request->float('lat'), $request->float('lng')),
+            $request->string('description')->toString(),
+        );
+
+        return (new ReportResource($report->load('category')))->response()->setStatusCode(201);
     }
 }
