@@ -41,6 +41,16 @@ enum ReportStatus: string
     }
 
     /**
+     * Statuses of reports that are still being handled (neither resolved nor rejected).
+     *
+     * @return list<self>
+     */
+    public static function open(): array
+    {
+        return [self::Submitted, self::Accepted, self::Assigned, self::InProgress];
+    }
+
+    /**
      * Final statuses cannot change anymore.
      */
     public function isFinal(): bool

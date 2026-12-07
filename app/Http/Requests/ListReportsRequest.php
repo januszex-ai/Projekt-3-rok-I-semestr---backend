@@ -86,14 +86,7 @@ class ListReportsRequest extends FormRequest
         $requested = $this->validated('status');
 
         if ($requested === null) {
-            $default = [];
-            foreach (ReportStatus::cases() as $status) {
-                if (! in_array($status, [ReportStatus::Rejected, ReportStatus::Resolved], true)) {
-                    $default[] = $status;
-                }
-            }
-
-            return $default;
+            return ReportStatus::open();
         }
 
         return array_map(fn (string $value): ReportStatus => ReportStatus::from($value), $requested);

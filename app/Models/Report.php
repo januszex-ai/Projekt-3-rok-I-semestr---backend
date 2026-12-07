@@ -22,12 +22,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ReportStatus $status
  * @property-read float $lat
  * @property-read float $lng
+ * @property-read float|null $distance_m only with the withDistanceFrom() scope
  */
 #[Fillable(['category_id', 'description', 'location'])]
 class Report extends Model
 {
     /** @use HasFactory<ReportFactory> */
     use HasFactory;
+
+    /** Earth radius used by MySQL's ST_Distance_Sphere (default), in metres. */
+    private const EARTH_RADIUS_M = 6370986;
 
     /**
      * @var array<string, mixed>
@@ -124,13 +128,44 @@ class Report extends Model
     /**
      * Reports within $radius metres of a point (great-circle distance).
      *
+     * ST_Distance_Sphere cannot use the SPATIAL INDEX, so the query is first narrowed to the
+     * bounding box of the circle (MBRContains, which can), and the exact distance is checked
+     * only for the reports inside it.
+     *
      * @param  Builder<Report>  $query
      */
     public function scopeNearby(Builder $query, Point $point, float $radius): void
     {
-        $query->whereRaw(
+        // Angular radius on the sphere used by ST_Distance_Sphere; +0.1% so the box never cuts the circle.
+        $angle = $radius * 1.001 / self::EARTH_RADIUS_M;
+        $dLat = rad2deg($angle);
+        $dLng = rad2deg(asin(min(1.0, sin($angle) / cos(deg2rad($point->lat)))));
+
+        $query->withinBbox(
+            max(-90.0, $point->lat - $dLat),
+            max(-180.0, $point->lng - $dLng),
+            min(90.0, $point->lat + $dLat),
+            min(180.0, $point->lng + $dLng),
+        )->whereRaw(
             "ST_Distance_Sphere(location, ST_GeomFromText(?, 4326, 'axis-order=long-lat')) <= ?",
             [$point->toWkt(), $radius],
+        );
+    }
+
+    /**
+     * Adds a `distance_m` column: great-circle distance in metres from the point.
+     *
+     * @param  Builder<Report>  $query
+     */
+    public function scopeWithDistanceFrom(Builder $query, Point $point): void
+    {
+        if ($query->getQuery()->columns === null) {
+            $query->select($query->qualifyColumn('*'));
+        }
+
+        $query->selectRaw(
+            "ST_Distance_Sphere(location, ST_GeomFromText(?, 4326, 'axis-order=long-lat')) AS distance_m",
+            [$point->toWkt()],
         );
     }
 }

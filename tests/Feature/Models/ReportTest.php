@@ -76,6 +76,18 @@ class ReportTest extends TestCase
         $this->assertSame([$close->id], $ids);
     }
 
+    public function test_with_distance_from_scope_adds_the_distance_in_metres(): void
+    {
+        $center = new Point(51.2100000, 16.1600000);
+        $report = Report::factory()->at(51.2104000, 16.1600000)->create(); // 0.0004° north
+
+        $found = Report::query()->withDistanceFrom($center)->findOrFail($report->id);
+
+        // 0.0004° of latitude on MySQL's sphere (R = 6 370 986 m).
+        $this->assertEqualsWithDelta(deg2rad(0.0004) * 6370986, $found->distance_m, 0.01);
+        $this->assertEqualsWithDelta(51.2104, $found->lat, 1e-7); // all report columns are still selected
+    }
+
     public function test_relations_and_defaults(): void
     {
         $author = User::factory()->create();

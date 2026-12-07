@@ -18,6 +18,16 @@ return [
     'map_marker_limit' => 500,
 
     /*
+     * Possible duplicates (GET /api/v1/reports/nearby): open reports of the same category
+     * within `radius` metres of the new report's location.
+     */
+    'nearby' => [
+        'default_radius_m' => 100,
+        'max_radius_m' => 500,
+        'limit' => 5,
+    ],
+
+    /*
      * Report photos (POST /api/v1/reports, `photos[]`). Every upload is re-encoded to JPEG
      * (strips EXIF incl. GPS) and stored on the `public` disk under reports/{report_id}/.
      */

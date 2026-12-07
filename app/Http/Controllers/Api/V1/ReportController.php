@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\SubmitReport;
+use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ListReportsRequest;
+use App\Http\Requests\NearbyReportsRequest;
 use App\Http\Requests\StoreReportRequest;
+use App\Http\Resources\NearbyReportResource;
 use App\Http\Resources\ReportMarkerResource;
 use App\Http\Resources\ReportResource;
 use App\Models\Report;
@@ -45,6 +48,32 @@ class ReportController extends Controller
             ->get();
 
         return ReportMarkerResource::collection($reports);
+    }
+
+    /**
+     * Find possible duplicates.
+     *
+     * Open reports (`submitted`, `accepted`, `assigned`, `in_progress`) of the given category within
+     * `radius` metres of the point, nearest first, at most 5. Used by the report wizard before submitting.
+     *
+     * @unauthenticated
+     */
+    public function nearby(NearbyReportsRequest $request): AnonymousResourceCollection
+    {
+        $point = $request->point();
+
+        $reports = Report::query()
+            ->nearby($point, $request->radius())
+            ->withDistanceFrom($point)
+            ->where('category_id', $request->integer('category_id'))
+            ->whereIn('status', ReportStatus::open())
+            ->with('category')
+            ->orderBy('distance_m')
+            ->orderBy('id')
+            ->limit((int) config('menel.nearby.limit'))
+            ->get();
+
+        return NearbyReportResource::collection($reports);
     }
 
     /**
