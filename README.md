@@ -114,6 +114,13 @@ Logowanie ma limit 5 prób na minutę (dla pary e-mail + IP). Żądanie spoza do
 
 Konto szukane jest po `google_id`, potem po e-mailu potwierdzonym przez Google (konto zostaje powiązane, hasło działa dalej); w innym wypadku powstaje nowy mieszkaniec bez hasła.
 
+### Reset hasła
+
+1. `POST /api/v1/auth/forgot-password` (`email`) zawsze odpowiada 204 – także dla nieznanego lub zablokowanego konta, żeby nie dało się sprawdzić, kto ma konto. Jeśli konto istnieje i jest aktywne, kolejka wysyła mail z linkiem `{FRONTEND_URL}/reset-password?token=...&email=...` (lokalnie podgląd w Mailpit, http://localhost:8025; worker: `docker compose restart queue` po zmianach w kodzie).
+2. Frontend pod `/reset-password` pokazuje formularz i wysyła `POST /api/v1/auth/reset-password` (`token`, `email`, `password`, `password_confirmation`) → 204. Link jest ważny 60 minut i działa raz; zły, wygasły lub użyty token → 422 na polu `token`.
+
+Oba endpointy mają limit 5 żądań na minutę na IP; jeden mail na konto co 60 sekund.
+
 ## Zmienne środowiskowe
 | Zmienna | Opis | Domyślnie |
 |---|---|---|

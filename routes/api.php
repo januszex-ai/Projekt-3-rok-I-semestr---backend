@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\ReportCommentController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReportFollowController;
@@ -42,6 +43,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/login', 'login')->middleware('throttle:login')->name('login');
         Route::post('/logout', 'logout')->middleware('auth:sanctum')->name('logout');
         Route::get('/me', 'me')->middleware(['auth:sanctum', 'active'])->name('me');
+    });
+
+    Route::prefix('auth')->name('auth.')->controller(PasswordResetController::class)->middleware('throttle:password-reset')->group(function () {
+        Route::post('/forgot-password', 'forgot')->name('password.forgot');
+        Route::post('/reset-password', 'reset')->name('password.reset');
     });
 
     // Full-page browser redirects (the callback comes from Google, without an SPA Origin/Referer), so they
