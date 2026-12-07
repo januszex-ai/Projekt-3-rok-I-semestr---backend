@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReportFollowController;
 use App\Http\Controllers\Api\V1\ReportUpvoteController;
 use App\Http\Controllers\Api\V1\Staff\ReportController as StaffReportController;
+use App\Http\Controllers\Api\V1\Staff\ReportStatusController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
@@ -36,6 +37,7 @@ Route::prefix('v1')->group(function () {
     // City staff panel: officers and admins (guest → 401, inactive or resident → 403).
     Route::prefix('staff')->name('staff.')->middleware(['auth:sanctum', 'role:officer,admin'])->group(function () {
         Route::get('/reports', [StaffReportController::class, 'index'])->name('reports.index');
+        Route::patch('/reports/{report}/status', [ReportStatusController::class, 'update'])->name('reports.status.update');
     });
 
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
