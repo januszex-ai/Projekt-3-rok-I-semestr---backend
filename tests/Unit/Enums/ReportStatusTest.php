@@ -88,4 +88,15 @@ class ReportStatusTest extends TestCase
             array_map(fn (ReportStatus $s): string => $s->value, ReportStatus::cases()),
         );
     }
+
+    public function test_open_statuses_are_the_non_final_ones(): void
+    {
+        $this->assertSame(
+            [ReportStatus::Submitted, ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress],
+            ReportStatus::open(),
+        );
+        foreach (ReportStatus::open() as $status) {
+            $this->assertFalse($status->isFinal());
+        }
+    }
 }
