@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\ReportUpvoteController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
@@ -18,6 +19,11 @@ Route::prefix('v1')->group(function () {
     Route::get('/reports/nearby', [ReportController::class, 'nearby'])->name('reports.nearby');
     Route::get('/reports/{report}', [ReportController::class, 'show'])->whereNumber('report')->name('reports.show');
     Route::post('/reports', [ReportController::class, 'store'])->middleware('auth:sanctum')->name('reports.store');
+
+    Route::middleware(['auth:sanctum', 'active'])->whereNumber('report')->group(function () {
+        Route::post('/reports/{report}/upvote', [ReportUpvoteController::class, 'store'])->name('reports.upvote.store');
+        Route::delete('/reports/{report}/upvote', [ReportUpvoteController::class, 'destroy'])->name('reports.upvote.destroy');
+    });
 
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
         Route::post('/register', 'register')->name('register');
