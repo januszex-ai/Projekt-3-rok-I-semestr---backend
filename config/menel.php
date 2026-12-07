@@ -68,4 +68,11 @@ return [
      */
     'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/'),
     'google_frontend_callback_path' => '/auth/google/callback',
+
+    /*
+     * SPA page linked from the password reset e-mail (`?token=...&email=...`), and the rate limit
+     * of POST /api/v1/auth/forgot-password and /reset-password, per IP.
+     */
+    'password_reset_path' => '/reset-password',
+    'password_reset_attempts_per_minute' => 5,
 ];
