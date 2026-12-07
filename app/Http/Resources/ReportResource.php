@@ -29,6 +29,8 @@ class ReportResource extends JsonResource
             'upvotes_count' => (int) $this->upvotes_count,
             /** Whether the signed-in user has upvoted the report (always false for guests). */
             'has_upvoted' => (bool) $this->has_upvoted,
+            /** Whether the signed-in user follows the report (always false for guests; true for the author). */
+            'is_following' => (bool) $this->is_following,
             /** Photos in upload order. */
             'photos' => ReportPhotoResource::collection($this->photos),
             /** ISO 8601, UTC. */

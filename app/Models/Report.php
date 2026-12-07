@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property-read float|null $distance_m only with the withDistanceFrom() scope
  * @property-read int|null $upvotes_count with loadUpvoteState() or withCount('upvoters as upvotes_count')
  * @property-read bool|null $has_upvoted with loadUpvoteState()
+ * @property-read bool|null $is_following with loadFollowState()
  */
 #[Fillable(['category_id', 'description', 'location'])]
 class Report extends Model
@@ -133,6 +134,30 @@ class Report extends Model
         }
 
         return $this->loadExists(['upvoters as has_upvoted' => fn (Builder $query) => $query->whereKey($viewer->id)]);
+    }
+
+    /**
+     * Users who follow the report (status-change notifications); the author follows automatically.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function followers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'report_followers');
+    }
+
+    /**
+     * Loads `is_following` (whether $viewer follows the report; always false for guests).
+     */
+    public function loadFollowState(?User $viewer): static
+    {
+        if ($viewer === null) {
+            $this->setAttribute('is_following', false);
+
+            return $this;
+        }
+
+        return $this->loadExists(['followers as is_following' => fn (Builder $query) => $query->whereKey($viewer->id)]);
     }
 
     /**

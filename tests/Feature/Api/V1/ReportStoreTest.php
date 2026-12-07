@@ -64,6 +64,7 @@ class ReportStoreTest extends TestCase
                 'lng' => 16.1612345,
                 'upvotes_count' => 0,
                 'has_upvoted' => false,
+                'is_following' => true, // the author follows automatically
                 'photos' => [],
                 'created_at' => $report->created_at->toIso8601String(),
             ]]);

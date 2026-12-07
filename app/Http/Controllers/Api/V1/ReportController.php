@@ -96,7 +96,7 @@ class ReportController extends Controller
         /** @var User|null $viewer */
         $viewer = $request->user();
 
-        return new ReportResource($report->load(['category', 'photos'])->loadUpvoteState($viewer));
+        return new ReportResource($report->load(['category', 'photos'])->loadUpvoteState($viewer)->loadFollowState($viewer));
     }
 
     /**
@@ -121,7 +121,7 @@ class ReportController extends Controller
             $request->photos(),
         );
 
-        return (new ReportResource($report->load(['category', 'photos'])->loadUpvoteState($author)))
+        return (new ReportResource($report->load(['category', 'photos'])->loadUpvoteState($author)->loadFollowState($author)))
             ->response()
             ->setStatusCode(201);
     }
