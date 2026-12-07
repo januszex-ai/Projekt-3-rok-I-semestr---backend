@@ -19,6 +19,17 @@ class ReportPolicy
     }
 
     /**
+     * Upvoting (and removing the upvote). Rejected reports are not public, so they respond 404 like
+     * GET /reports/{report}. Resolved reports are rejected later with 422 (business rule in UpvoteReport).
+     */
+    public function upvote(User $user, Report $report): Response
+    {
+        return $report->status === ReportStatus::Rejected
+            ? Response::denyAsNotFound()
+            : Response::allow();
+    }
+
+    /**
      * Any signed-in user with an active account (residents and staff) may submit a report.
      */
     public function create(User $user): Response

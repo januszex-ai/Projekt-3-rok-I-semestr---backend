@@ -28,6 +28,8 @@ class ReportMarkerResource extends JsonResource
                 'icon' => $this->category->icon,
             ],
             'status' => $this->status,
+            /** Number of users who upvoted the report. */
+            'upvotes_count' => (int) $this->upvotes_count,
         ];
     }
 }

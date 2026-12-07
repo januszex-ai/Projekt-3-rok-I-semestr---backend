@@ -15,6 +15,7 @@ use App\Models\Report;
 use App\Models\User;
 use App\ValueObjects\Point;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 
@@ -42,6 +43,7 @@ class ReportController extends Controller
             ->when($from !== null, fn ($query) => $query->where('created_at', '>=', $from))
             ->when($to !== null, fn ($query) => $query->where('created_at', '<=', $to))
             ->with('category:id,slug,icon')
+            ->withCount('upvoters as upvotes_count')
             ->latest()
             ->orderByDesc('id')
             ->limit((int) config('menel.map_marker_limit'))
@@ -83,13 +85,18 @@ class ReportController extends Controller
      *
      * @unauthenticated
      */
-    public function show(Report $report): ReportResource
+    public function show(Request $request, Report $report): ReportResource
     {
         if (Gate::denies('view', $report)) {
             abort(404);
         }
 
-        return new ReportResource($report->load(['category', 'photos']));
+        // Public route (no `auth`): statefulApi() still starts the SPA session, so the default `web`
+        // guard returns the signed-in user, or null for guests.
+        /** @var User|null $viewer */
+        $viewer = $request->user();
+
+        return new ReportResource($report->load(['category', 'photos'])->loadUpvoteState($viewer));
     }
 
     /**
@@ -114,6 +121,8 @@ class ReportController extends Controller
             $request->photos(),
         );
 
-        return (new ReportResource($report->load(['category', 'photos'])))->response()->setStatusCode(201);
+        return (new ReportResource($report->load(['category', 'photos'])->loadUpvoteState($author)))
+            ->response()
+            ->setStatusCode(201);
     }
 }
