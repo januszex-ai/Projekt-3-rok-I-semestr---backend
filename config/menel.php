@@ -18,6 +18,11 @@ return [
     'map_marker_limit' => 500,
 
     /*
+     * Page size of the staff report list (GET /api/v1/staff/reports).
+     */
+    'staff_reports_per_page' => 25,
+
+    /*
      * Possible duplicates (GET /api/v1/reports/nearby): open reports of the same category
      * within `radius` metres of the new report's location.
      */

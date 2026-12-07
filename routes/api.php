@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReportUpvoteController;
+use App\Http\Controllers\Api\V1\Staff\ReportController as StaffReportController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
@@ -23,6 +24,11 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'active'])->whereNumber('report')->group(function () {
         Route::post('/reports/{report}/upvote', [ReportUpvoteController::class, 'store'])->name('reports.upvote.store');
         Route::delete('/reports/{report}/upvote', [ReportUpvoteController::class, 'destroy'])->name('reports.upvote.destroy');
+    });
+
+    // City staff panel: officers and admins (guest → 401, inactive or resident → 403).
+    Route::prefix('staff')->name('staff.')->middleware(['auth:sanctum', 'role:officer,admin'])->group(function () {
+        Route::get('/reports', [StaffReportController::class, 'index'])->name('reports.index');
     });
 
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
