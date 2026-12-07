@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read float $lat
  * @property-read float $lng
  * @property-read float|null $distance_m only with the withDistanceFrom() scope
+ * @property-read int|null $upvotes_count with loadUpvoteState() or withCount('upvoters as upvotes_count')
+ * @property-read bool|null $has_upvoted with loadUpvoteState()
  */
 #[Fillable(['category_id', 'description', 'location'])]
 class Report extends Model
@@ -92,6 +95,32 @@ class Report extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(ReportPhoto::class)->orderBy('id');
+    }
+
+    /**
+     * Users who upvoted the report ("this affects me too"); at most one row per user.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function upvoters(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'report_upvotes');
+    }
+
+    /**
+     * Loads `upvotes_count` and `has_upvoted` (whether $viewer upvoted; always false for guests).
+     */
+    public function loadUpvoteState(?User $viewer): static
+    {
+        $this->loadCount('upvoters as upvotes_count');
+
+        if ($viewer === null) {
+            $this->setAttribute('has_upvoted', false);
+
+            return $this;
+        }
+
+        return $this->loadExists(['upvoters as has_upvoted' => fn (Builder $query) => $query->whereKey($viewer->id)]);
     }
 
     /**
