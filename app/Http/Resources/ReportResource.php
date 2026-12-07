@@ -25,6 +25,8 @@ class ReportResource extends JsonResource
             'description' => $this->description,
             'lat' => round($this->lat, 7),
             'lng' => round($this->lng, 7),
+            /** Photos in upload order. */
+            'photos' => ReportPhotoResource::collection($this->photos),
             /** ISO 8601, UTC. */
             'created_at' => $this->created_at?->toIso8601String(),
         ];
