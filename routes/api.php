@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ReportCommentController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\ReportFollowController;
 use App\Http\Controllers\Api\V1\ReportUpvoteController;
 use App\Http\Controllers\Api\V1\Staff\ReportController as StaffReportController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -26,6 +27,8 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'active'])->whereNumber('report')->group(function () {
         Route::post('/reports/{report}/upvote', [ReportUpvoteController::class, 'store'])->name('reports.upvote.store');
         Route::delete('/reports/{report}/upvote', [ReportUpvoteController::class, 'destroy'])->name('reports.upvote.destroy');
+        Route::post('/reports/{report}/follow', [ReportFollowController::class, 'store'])->name('reports.follow.store');
+        Route::delete('/reports/{report}/follow', [ReportFollowController::class, 'destroy'])->name('reports.follow.destroy');
         Route::post('/reports/{report}/comments', [ReportCommentController::class, 'store'])->name('reports.comments.store');
     });
 

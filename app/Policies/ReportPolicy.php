@@ -30,6 +30,17 @@ class ReportPolicy
     }
 
     /**
+     * Following (and unfollowing). Rejected reports are not public, so they respond 404 like
+     * GET /reports/{report}; every other status may be followed.
+     */
+    public function follow(User $user, Report $report): Response
+    {
+        return $report->status === ReportStatus::Rejected
+            ? Response::denyAsNotFound()
+            : Response::allow();
+    }
+
+    /**
      * Any signed-in user with an active account (residents and staff) may submit a report.
      */
     public function create(User $user): Response

@@ -18,8 +18,8 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Creates a report in `submitted` together with the first history row (old_status = null)
- * and its photos. Creation is not a status transition, so it does not go through ChangeReportStatus (B027).
+ * Creates a report in `submitted` together with the first history row (old_status = null),
+ * its photos and the author's follow. Creation is not a status transition, so it does not go through ChangeReportStatus (B027).
  */
 class SubmitReport
 {
@@ -53,6 +53,9 @@ class SubmitReport
                     'new_status' => ReportStatus::Submitted,
                     'actor_id' => $author->id,
                 ]);
+
+                // The author follows their own report, so they are notified about every status change.
+                $report->followers()->attach($author->id);
 
                 foreach ($jpegs as $jpeg) {
                     $path = "reports/{$report->id}/".Str::uuid().'.jpg';
