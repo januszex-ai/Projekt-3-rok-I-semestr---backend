@@ -35,6 +35,7 @@ class ReportIndexTest extends TestCase
                     'lng' => 16.1612345,
                     'category' => ['id' => $category->id, 'slug' => 'road-damage', 'icon' => 'construction'],
                     'status' => 'submitted',
+                    'upvotes_count' => 0,
                 ]],
             ]);
 

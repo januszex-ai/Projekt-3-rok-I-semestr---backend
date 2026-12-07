@@ -62,6 +62,8 @@ class ReportStoreTest extends TestCase
                 'description' => 'Latarnia przy ul. Złotoryjskiej nie świeci od tygodnia.',
                 'lat' => 51.2101234,
                 'lng' => 16.1612345,
+                'upvotes_count' => 0,
+                'has_upvoted' => false,
                 'photos' => [],
                 'created_at' => $report->created_at->toIso8601String(),
             ]]);

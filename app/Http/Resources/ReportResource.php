@@ -25,6 +25,10 @@ class ReportResource extends JsonResource
             'description' => $this->description,
             'lat' => round($this->lat, 7),
             'lng' => round($this->lng, 7),
+            /** Number of users who upvoted the report. */
+            'upvotes_count' => (int) $this->upvotes_count,
+            /** Whether the signed-in user has upvoted the report (always false for guests). */
+            'has_upvoted' => (bool) $this->has_upvoted,
             /** Photos in upload order. */
             'photos' => ReportPhotoResource::collection($this->photos),
             /** ISO 8601, UTC. */
