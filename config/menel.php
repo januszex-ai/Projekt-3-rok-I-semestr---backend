@@ -18,6 +18,17 @@ return [
     'map_marker_limit' => 500,
 
     /*
+     * Report photos (POST /api/v1/reports, `photos[]`). Every upload is re-encoded to JPEG
+     * (strips EXIF incl. GPS) and stored on the `public` disk under reports/{report_id}/.
+     */
+    'photos' => [
+        'max_per_report' => 3,
+        'max_size_kb' => 5 * 1024,
+        'allowed_extensions' => ['jpg', 'jpeg', 'png', 'webp'],
+        'jpeg_quality' => 85,
+    ],
+
+    /*
      * Test admin created by AdminSeeder. Set SEED_ADMIN_PASSWORD outside local/testing;
      * without it the seeder falls back to "password" only on local/testing and skips elsewhere.
      */

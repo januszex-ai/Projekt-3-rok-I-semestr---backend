@@ -62,6 +62,7 @@ class ReportStoreTest extends TestCase
                 'description' => 'Latarnia przy ul. Złotoryjskiej nie świeci od tygodnia.',
                 'lat' => 51.2101234,
                 'lng' => 16.1612345,
+                'photos' => [],
                 'created_at' => $report->created_at->toIso8601String(),
             ]]);
 
@@ -229,7 +230,8 @@ class ReportStoreTest extends TestCase
         foreach (['201', '401', '403', '422'] as $status) {
             $this->assertArrayHasKey($status, $operation['responses']);
         }
-        $this->assertSame('#/components/schemas/StoreReportRequest', $operation['requestBody']['content']['application/json']['schema']['$ref']);
+        // File uploads (`photos[]`, B033) make Scramble document the body as multipart/form-data.
+        $this->assertSame('#/components/schemas/StoreReportRequest', $operation['requestBody']['content']['multipart/form-data']['schema']['$ref']);
         $this->assertEqualsCanonicalizing(['category_id', 'lat', 'lng', 'description'], $docs->json('components.schemas.StoreReportRequest.required'));
         $this->assertSame((float) config('menel.bbox.min_lat'), (float) $docs->json('components.schemas.StoreReportRequest.properties.lat.minimum'));
     }

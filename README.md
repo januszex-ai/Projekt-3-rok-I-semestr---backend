@@ -139,6 +139,7 @@ Konto szukane jest po `google_id`, potem po e-mailu potwierdzonym przez Google (
 | Polecenie | Opis |
 |---|---|
 | `docker compose up -d` | start środowiska |
+| `docker compose up -d --build` | przebudowa obrazu PHP po zmianie `docker/php/Dockerfile` (np. GD z JPEG/WebP do zdjęć zgłoszeń) |
 | `docker compose down` | zatrzymanie środowiska |
 | `docker compose exec app php artisan <polecenie>` | Artisan |
 | `docker compose exec app composer <polecenie>` | Composer |

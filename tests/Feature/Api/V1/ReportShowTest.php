@@ -40,6 +40,7 @@ class ReportShowTest extends TestCase
                     'description' => 'Latarnia nie świeci.',
                     'lat' => 51.2101234,
                     'lng' => 16.1612345,
+                    'photos' => [],
                     'created_at' => '2026-12-01T10:15:00+00:00',
                 ],
             ]);
@@ -101,7 +102,7 @@ class ReportShowTest extends TestCase
         $response = $this->getJson("/api/v1/reports/{$report->id}")->assertOk();
 
         $this->assertSame(
-            ['id', 'category', 'status', 'description', 'lat', 'lng', 'created_at'],
+            ['id', 'category', 'status', 'description', 'lat', 'lng', 'photos', 'created_at'],
             array_keys($response->json('data')),
         );
         foreach (['author', 'author_id', 'assignee', 'assigned_to_id', 'user', 'email'] as $field) {
@@ -125,7 +126,7 @@ class ReportShowTest extends TestCase
         $this->assertArrayHasKey('200', $operation['responses']);
         $this->assertArrayHasKey('404', $operation['responses']);
         $this->assertSame(
-            ['id', 'category', 'status', 'description', 'lat', 'lng', 'created_at'],
+            ['id', 'category', 'status', 'description', 'lat', 'lng', 'photos', 'created_at'],
             $response->json('components.schemas.ReportResource.required'),
         );
     }

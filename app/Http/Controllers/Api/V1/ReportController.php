@@ -60,7 +60,7 @@ class ReportController extends Controller
             abort(404);
         }
 
-        return new ReportResource($report->load('category'));
+        return new ReportResource($report->load(['category', 'photos']));
     }
 
     /**
@@ -68,6 +68,9 @@ class ReportController extends Controller
      *
      * Creates a report in status `submitted` for the signed-in user (author), with the first
      * status-history entry. Requires an active account (inactive → 403).
+     *
+     * Photos are optional: send `multipart/form-data` with up to 3 files in `photos[]` (jpg, png or webp,
+     * max 5 MB each). Every photo is re-encoded to JPEG, which removes EXIF metadata including the GPS position.
      */
     public function store(StoreReportRequest $request, SubmitReport $submitReport): JsonResponse
     {
@@ -79,8 +82,9 @@ class ReportController extends Controller
             $request->integer('category_id'),
             new Point($request->float('lat'), $request->float('lng')),
             $request->string('description')->toString(),
+            $request->photos(),
         );
 
-        return (new ReportResource($report->load('category')))->response()->setStatusCode(201);
+        return (new ReportResource($report->load(['category', 'photos'])))->response()->setStatusCode(201);
     }
 }
