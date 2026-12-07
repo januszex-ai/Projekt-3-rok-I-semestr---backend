@@ -100,6 +100,16 @@ class Report extends Model
     }
 
     /**
+     * Official staff comments, oldest first.
+     *
+     * @return HasMany<ReportComment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(ReportComment::class)->oldest()->orderBy('id');
+    }
+
+    /**
      * Users who upvoted the report ("this affects me too"); at most one row per user.
      *
      * @return BelongsToMany<User, $this>
