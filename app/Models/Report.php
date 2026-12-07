@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Status, assignee, rejection reason and resolved_at are intentionally not fillable:
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property Point $location
  * @property ReportStatus $status
+ * @property Carbon|null $resolved_at
  * @property-read float $lat
  * @property-read float $lng
  * @property-read float|null $distance_m only with the withDistanceFrom() scope
