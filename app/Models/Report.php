@@ -81,6 +81,16 @@ class Report extends Model
     }
 
     /**
+     * Photos in upload order (report photos and, after B047, after-fix photos).
+     *
+     * @return HasMany<ReportPhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ReportPhoto::class)->orderBy('id');
+    }
+
+    /**
      * @return Attribute<float, never>
      */
     protected function lat(): Attribute
