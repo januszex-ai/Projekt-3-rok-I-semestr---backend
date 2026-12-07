@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\ReportCommentController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReportUpvoteController;
 use App\Http\Controllers\Api\V1\Staff\ReportController as StaffReportController;
@@ -20,10 +21,12 @@ Route::prefix('v1')->group(function () {
     Route::get('/reports/nearby', [ReportController::class, 'nearby'])->name('reports.nearby');
     Route::get('/reports/{report}', [ReportController::class, 'show'])->whereNumber('report')->name('reports.show');
     Route::post('/reports', [ReportController::class, 'store'])->middleware('auth:sanctum')->name('reports.store');
+    Route::get('/reports/{report}/comments', [ReportCommentController::class, 'index'])->whereNumber('report')->name('reports.comments.index');
 
     Route::middleware(['auth:sanctum', 'active'])->whereNumber('report')->group(function () {
         Route::post('/reports/{report}/upvote', [ReportUpvoteController::class, 'store'])->name('reports.upvote.store');
         Route::delete('/reports/{report}/upvote', [ReportUpvoteController::class, 'destroy'])->name('reports.upvote.destroy');
+        Route::post('/reports/{report}/comments', [ReportCommentController::class, 'store'])->name('reports.comments.store');
     });
 
     // City staff panel: officers and admins (guest → 401, inactive or resident → 403).
