@@ -18,6 +18,11 @@ return [
     'map_marker_limit' => 500,
 
     /*
+     * Page size of the public comment list (GET /api/v1/reports/{report}/comments).
+     */
+    'comments_per_page' => 15,
+
+    /*
      * Page size of the staff report list (GET /api/v1/staff/reports).
      */
     'staff_reports_per_page' => 25,
