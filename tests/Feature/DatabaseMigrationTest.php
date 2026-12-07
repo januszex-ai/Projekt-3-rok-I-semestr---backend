@@ -25,5 +25,6 @@ class DatabaseMigrationTest extends TestCase
         $this->assertTrue(Schema::hasTable('report_status_changes'));
         $this->assertTrue(Schema::hasTable('report_photos'));
         $this->assertTrue(Schema::hasTable('report_upvotes'));
+        $this->assertTrue(Schema::hasTable('audit_logs'));
     }
 }
