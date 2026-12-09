@@ -287,12 +287,18 @@ class ReportPhotoUploadTest extends TestCase
 
         $response = $this->getJson("/api/v1/reports/{$report->id}")->assertOk();
 
-        $response->assertExactJson(['data' => array_merge($response->json('data'), ['photos' => [
-            ['id' => $first->id, 'type' => 'report', 'url' => Storage::disk('public')->url($first->path)],
-            ['id' => $second->id, 'type' => 'after_fix', 'url' => Storage::disk('public')->url($second->path)],
-        ]])]);
+        // Report and after-fix photos are listed separately (B047).
+        $response->assertExactJson(['data' => array_merge($response->json('data'), [
+            'photos' => [
+                ['id' => $first->id, 'type' => 'report', 'url' => Storage::disk('public')->url($first->path)],
+            ],
+            'after_fix_photos' => [
+                ['id' => $second->id, 'type' => 'after_fix', 'url' => Storage::disk('public')->url($second->path)],
+            ],
+        ])]);
         $this->assertStringNotContainsString('uploader@example.com', $response->getContent());
         $response->assertJsonMissingPath('data.photos.0.uploaded_by');
+        $response->assertJsonMissingPath('data.after_fix_photos.0.uploaded_by');
     }
 
     public function test_openapi_documents_photo_upload_and_response(): void

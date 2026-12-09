@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\PhotoType;
 use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -31,8 +32,10 @@ class ReportResource extends JsonResource
             'has_upvoted' => (bool) $this->has_upvoted,
             /** Whether the signed-in user follows the report (always false for guests; true for the author). */
             'is_following' => (bool) $this->is_following,
-            /** Photos in upload order. */
-            'photos' => ReportPhotoResource::collection($this->photos),
+            /** Photos attached by the author, in upload order. */
+            'photos' => ReportPhotoResource::collection($this->photos->where('type', PhotoType::Report)->values()),
+            /** Photos of the fixed fault attached by staff when resolving (empty until `resolved`). */
+            'after_fix_photos' => ReportPhotoResource::collection($this->photos->where('type', PhotoType::AfterFix)->values()),
             /** Status history, oldest first. Only the status and its date: staff members are never exposed. */
             'history' => ReportStatusHistoryResource::collection($this->statusChanges),
             /** ISO 8601, UTC. */
