@@ -63,6 +63,15 @@ return [
     ],
 
     /*
+     * Demo officers and residents created by DemoSeeder (B070). One shared password, kept in a private
+     * note (never in the repo); without it the seeder falls back to "password" only on local/testing
+     * and skips elsewhere. The demo admin is AdminSeeder's account (SEED_ADMIN_*).
+     */
+    'seed_demo' => [
+        'password' => env('SEED_DEMO_PASSWORD'),
+    ],
+
+    /*
      * Login rate limit (POST /api/v1/auth/login), per e-mail + IP.
      */
     'login_attempts_per_minute' => 5,
