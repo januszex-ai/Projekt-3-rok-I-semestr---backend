@@ -121,6 +121,22 @@ Konto szukane jest po `google_id`, potem po e-mailu potwierdzonym przez Google (
 
 Oba endpointy mają limit 5 żądań na minutę na IP; jeden mail na konto co 60 sekund.
 
+## Dane demonstracyjne
+`docker compose exec app php artisan db:seed --class=DemoSeeder` tworzy konta i dane do prezentacji (można uruchamiać wielokrotnie – nie dubluje danych i nie nadpisuje haseł):
+
+| Rola | E-mail | Hasło |
+|---|---|---|
+| administrator | `SEED_ADMIN_EMAIL` (domyślnie `admin@menel.local`) | `SEED_ADMIN_PASSWORD` |
+| `SEED_DEMO_PASSWORD` | wspólne hasło kont demo urzędników i mieszkańców (`DemoSeeder`, `menel:reset-demo`); poza `local`/`testing` wymagane, lokalnie domyślnie `password` | puste |
+| urzędnik | `urzednik1@menel.local`, `urzednik2@menel.local` | `SEED_DEMO_PASSWORD` |
+| mieszkaniec | `mieszkaniec1@menel.local` … `mieszkaniec3@menel.local` | `SEED_DEMO_PASSWORD` |
+
+Lokalnie (`APP_ENV=local`) bez ustawionych haseł obowiązuje `password`. Poza `local`/`testing` hasła są wymagane i trzymamy je tylko w prywatnej notatce zespołu, nigdy w repozytorium.
+
+Seeder dodaje 40 zgłoszeń w Legnicy z ostatnich ~2,5 miesiąca we wszystkich statusach (ze zdjęciami, komentarzami urzędu, głosami i spójną historią zmian statusu). Zgłoszenia przechodzą przez te same akcje co API, więc historia, audyt i `resolved_at` są zgodne z cyklem życia; zdjęcia to wygenerowane obrazki zastępcze.
+
+Na stagingu dane demo przywraca `php artisan menel:reset-demo --force`: **usuwa wszystkie dane** (`migrate:fresh`) i zdjęcia zgłoszeń, potem uruchamia `DemoSeeder`. Bez `--force` komenda pyta o potwierdzenie.
+
 ## Zmienne środowiskowe
 | Zmienna | Opis | Domyślnie |
 |---|---|---|
@@ -153,6 +169,8 @@ Oba endpointy mają limit 5 żądań na minutę na IP; jeden mail na konto co 60
 | `docker compose logs -f app` | logi aplikacji |
 | `docker compose logs -f queue` | logi workera kolejki |
 | `docker compose restart queue` | przeładowanie workera po zmianach w kodzie |
+| `docker compose exec app php artisan db:seed --class=DemoSeeder` | konta i dane demonstracyjne (patrz „Dane demonstracyjne”) |
+| `docker compose exec app php artisan menel:reset-demo` | **usunięcie wszystkich danych** i ponowne wgranie danych demo (staging) |
 | `docker compose down -v` | zatrzymanie i **usunięcie danych bazy** |
 
 ## Jakość kodu
