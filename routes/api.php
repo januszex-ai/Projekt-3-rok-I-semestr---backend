@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\MyReportController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\ReportCommentController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -32,6 +33,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/reports/{report}/follow', [ReportFollowController::class, 'store'])->name('reports.follow.store');
         Route::delete('/reports/{report}/follow', [ReportFollowController::class, 'destroy'])->name('reports.follow.destroy');
         Route::post('/reports/{report}/comments', [ReportCommentController::class, 'store'])->name('reports.comments.store');
+    });
+
+    // The signed-in user's own data (guest → 401, inactive → 403).
+    Route::prefix('me')->name('me.')->middleware(['auth:sanctum', 'active'])->group(function () {
+        Route::get('/reports', [MyReportController::class, 'index'])->name('reports.index');
     });
 
     // City staff panel: officers and admins (guest → 401, inactive or resident → 403).
