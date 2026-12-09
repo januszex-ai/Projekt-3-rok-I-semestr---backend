@@ -28,6 +28,11 @@ return [
     'staff_reports_per_page' => 25,
 
     /*
+     * Page size of the signed-in user's own report list (GET /api/v1/me/reports).
+     */
+    'my_reports_per_page' => 15,
+
+    /*
      * Possible duplicates (GET /api/v1/reports/nearby): open reports of the same category
      * within `radius` metres of the new report's location.
      */
