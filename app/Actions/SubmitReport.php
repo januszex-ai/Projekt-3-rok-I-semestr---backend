@@ -7,14 +7,13 @@ use App\Enums\ReportStatus;
 use App\Models\Report;
 use App\Models\User;
 use App\Services\ImageProcessor;
+use App\Services\ReportPhotoStorage;
 use App\ValueObjects\Point;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Intervention\Image\Exceptions\DecoderException;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -23,7 +22,10 @@ use Throwable;
  */
 class SubmitReport
 {
-    public function __construct(private readonly ImageProcessor $images) {}
+    public function __construct(
+        private readonly ImageProcessor $images,
+        private readonly ReportPhotoStorage $photos,
+    ) {}
 
     /**
      * @param  array<int, UploadedFile>  $photos  already validated (count, type, size)
@@ -58,17 +60,7 @@ class SubmitReport
                 $report->followers()->attach($author->id);
 
                 foreach ($jpegs as $jpeg) {
-                    $path = "reports/{$report->id}/".Str::uuid().'.jpg';
-
-                    if (! Storage::disk('public')->put($path, $jpeg)) {
-                        throw new RuntimeException("Could not store report photo [{$path}].");
-                    }
-
-                    $report->photos()->create([
-                        'path' => $path,
-                        'type' => PhotoType::Report,
-                        'uploaded_by' => $author->id,
-                    ]);
+                    $this->photos->store($report, $jpeg, PhotoType::Report, $author);
                 }
 
                 return $report;
