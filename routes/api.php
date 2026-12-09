@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MyReportController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\ReportCommentController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -41,6 +42,8 @@ Route::prefix('v1')->group(function () {
     // The signed-in user's own data (guest → 401, inactive → 403).
     Route::prefix('me')->name('me.')->middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/reports', [MyReportController::class, 'index'])->name('reports.index');
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     });
 
     // City staff panel: officers and admins (guest → 401, inactive or resident → 403).

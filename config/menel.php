@@ -33,6 +33,11 @@ return [
     'my_reports_per_page' => 15,
 
     /*
+     * Page size of the signed-in user's notification list (GET /api/v1/me/notifications).
+     */
+    'notifications_per_page' => 15,
+
+    /*
      * Possible duplicates (GET /api/v1/reports/nearby): open reports of the same category
      * within `radius` metres of the new report's location.
      */
