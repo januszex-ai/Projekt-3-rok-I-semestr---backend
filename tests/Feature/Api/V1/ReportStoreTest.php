@@ -66,6 +66,10 @@ class ReportStoreTest extends TestCase
                 'has_upvoted' => false,
                 'is_following' => true, // the author follows automatically
                 'photos' => [],
+                // The first history entry is written by the submission itself.
+                'history' => [
+                    ['status' => 'submitted', 'changed_at' => $report->created_at->toIso8601String()],
+                ],
                 'created_at' => $report->created_at->toIso8601String(),
             ]]);
 
