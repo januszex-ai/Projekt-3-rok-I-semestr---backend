@@ -41,6 +41,21 @@ enum ReportStatus: string
     }
 
     /**
+     * User-facing Polish label (e-mails, notifications).
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Submitted => 'Zgłoszone',
+            self::Accepted => 'Przyjęte',
+            self::Assigned => 'Przekazane do realizacji',
+            self::InProgress => 'W realizacji',
+            self::Resolved => 'Rozwiązane',
+            self::Rejected => 'Odrzucone',
+        };
+    }
+
+    /**
      * Statuses of reports that are still being handled (neither resolved nor rejected).
      *
      * @return list<self>
