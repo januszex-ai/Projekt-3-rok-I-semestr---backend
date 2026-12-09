@@ -33,6 +33,8 @@ class ReportResource extends JsonResource
             'is_following' => (bool) $this->is_following,
             /** Photos in upload order. */
             'photos' => ReportPhotoResource::collection($this->photos),
+            /** Status history, oldest first. Only the status and its date: staff members are never exposed. */
+            'history' => ReportStatusHistoryResource::collection($this->statusChanges),
             /** ISO 8601, UTC. */
             'created_at' => $this->created_at?->toIso8601String(),
         ];

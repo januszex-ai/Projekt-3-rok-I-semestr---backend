@@ -81,7 +81,8 @@ class ReportController extends Controller
     /**
      * Show public report details.
      *
-     * Everything a guest may see about one report. Rejected reports respond 404.
+     * Everything a guest may see about one report, including its status history (oldest first,
+     * without staff data). Rejected reports respond 404.
      *
      * @unauthenticated
      */
@@ -96,7 +97,7 @@ class ReportController extends Controller
         /** @var User|null $viewer */
         $viewer = $request->user();
 
-        return new ReportResource($report->load(['category', 'photos'])->loadUpvoteState($viewer)->loadFollowState($viewer));
+        return new ReportResource($report->load(['category', 'photos', 'statusChanges'])->loadUpvoteState($viewer)->loadFollowState($viewer));
     }
 
     /**
@@ -121,7 +122,7 @@ class ReportController extends Controller
             $request->photos(),
         );
 
-        return (new ReportResource($report->load(['category', 'photos'])->loadUpvoteState($author)->loadFollowState($author)))
+        return (new ReportResource($report->load(['category', 'photos', 'statusChanges'])->loadUpvoteState($author)->loadFollowState($author)))
             ->response()
             ->setStatusCode(201);
     }

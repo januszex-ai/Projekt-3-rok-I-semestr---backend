@@ -84,11 +84,13 @@ class Report extends Model
     }
 
     /**
+     * Status history, oldest first (id breaks ties within the same second).
+     *
      * @return HasMany<ReportStatusChange, $this>
      */
     public function statusChanges(): HasMany
     {
-        return $this->hasMany(ReportStatusChange::class);
+        return $this->hasMany(ReportStatusChange::class)->oldest()->orderBy('id');
     }
 
     /**
