@@ -10,8 +10,10 @@ use App\Http\Controllers\Api\V1\ReportCommentController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReportFollowController;
 use App\Http\Controllers\Api\V1\ReportUpvoteController;
+use App\Http\Controllers\Api\V1\Staff\ReportAssignmentController;
 use App\Http\Controllers\Api\V1\Staff\ReportController as StaffReportController;
 use App\Http\Controllers\Api\V1\Staff\ReportStatusController;
+use App\Http\Controllers\Api\V1\Staff\UserController as StaffUserController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
@@ -44,6 +46,8 @@ Route::prefix('v1')->group(function () {
     Route::prefix('staff')->name('staff.')->middleware(['auth:sanctum', 'role:officer,admin'])->group(function () {
         Route::get('/reports', [StaffReportController::class, 'index'])->name('reports.index');
         Route::patch('/reports/{report}/status', [ReportStatusController::class, 'update'])->name('reports.status.update');
+        Route::post('/reports/{report}/assign', [ReportAssignmentController::class, 'store'])->name('reports.assign');
+        Route::get('/users', [StaffUserController::class, 'index'])->name('users.index');
     });
 
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {
