@@ -18,6 +18,8 @@
         </include>
     </source>
     <php>
+        <!-- Image tests (5 MB uploads, demo data with photos) need more than the default 128M CLI limit. -->
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
