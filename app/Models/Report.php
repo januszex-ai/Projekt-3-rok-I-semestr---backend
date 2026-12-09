@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property Point $location
  * @property ReportStatus $status
  * @property Carbon|null $resolved_at
+ * @property string|null $rejection_reason
  * @property-read float $lat
  * @property-read float $lng
  * @property-read float|null $distance_m only with the withDistanceFrom() scope
