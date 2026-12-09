@@ -88,5 +88,10 @@ return [
      * of POST /api/v1/auth/forgot-password and /reset-password, per IP.
      */
     'password_reset_path' => '/reset-password',
+
+    /*
+     * SPA page with the report details, linked from status-change notifications ({id} = report ID).
+     */
+    'report_path' => '/reports/{id}',
     'password_reset_attempts_per_minute' => 5,
 ];
