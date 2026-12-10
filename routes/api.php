@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
@@ -53,6 +54,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/reports/{report}/assign', [ReportAssignmentController::class, 'store'])->name('reports.assign');
         Route::post('/reports/{report}/resolve', [ReportResolutionController::class, 'store'])->name('reports.resolve');
         Route::get('/users', [StaffUserController::class, 'index'])->name('users.index');
+    });
+
+    // Admin panel: admins only (guest → 401, inactive, resident or officer → 403).
+    Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'role:admin'])->group(function () {
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::patch('/users/{user}', [AdminUserController::class, 'update'])->whereNumber('user')->name('users.update');
     });
 
     Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(function () {

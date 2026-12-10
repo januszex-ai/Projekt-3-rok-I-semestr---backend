@@ -28,6 +28,11 @@ return [
     'staff_reports_per_page' => 25,
 
     /*
+     * Page size of the admin user list (GET /api/v1/admin/users).
+     */
+    'admin_users_per_page' => 15,
+
+    /*
      * Page size of the signed-in user's own report list (GET /api/v1/me/reports).
      */
     'my_reports_per_page' => 15,
