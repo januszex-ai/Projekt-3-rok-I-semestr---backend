@@ -18,6 +18,11 @@ return [
     'map_marker_limit' => 500,
 
     /*
+     * Maximum number of points returned by GET /api/v1/admin/stats/heatmap (not paginated).
+     */
+    'heatmap_point_limit' => 5000,
+
+    /*
      * Page size of the public comment list (GET /api/v1/reports/{report}/comments).
      */
     'comments_per_page' => 15,
