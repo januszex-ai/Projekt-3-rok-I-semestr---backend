@@ -28,6 +28,11 @@ return [
     'staff_reports_per_page' => 25,
 
     /*
+     * Public statistics (GET /api/v1/stats) are cached per period for this many seconds.
+     */
+    'stats_cache_ttl' => 10 * 60,
+
+    /*
      * Page size of the admin user list (GET /api/v1/admin/users).
      */
     'admin_users_per_page' => 15,

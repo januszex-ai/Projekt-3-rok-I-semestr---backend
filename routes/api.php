@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\Staff\ReportController as StaffReportController;
 use App\Http\Controllers\Api\V1\Staff\ReportResolutionController;
 use App\Http\Controllers\Api\V1\Staff\ReportStatusController;
 use App\Http\Controllers\Api\V1\Staff\UserController as StaffUserController;
+use App\Http\Controllers\Api\V1\StatsController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
@@ -28,6 +29,7 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 Route::prefix('v1')->group(function () {
     Route::get('/health', HealthController::class);
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::get('/stats', StatsController::class)->name('stats');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/nearby', [ReportController::class, 'nearby'])->name('reports.nearby');
     Route::get('/reports/{report}', [ReportController::class, 'show'])->whereNumber('report')->name('reports.show');
