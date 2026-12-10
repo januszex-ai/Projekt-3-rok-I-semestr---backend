@@ -38,6 +38,11 @@ return [
     'admin_categories_per_page' => 15,
 
     /*
+     * Page size of the audit log (GET /api/v1/admin/audit-logs).
+     */
+    'audit_logs_per_page' => 15,
+
+    /*
      * Page size of the signed-in user's own report list (GET /api/v1/me/reports).
      */
     'my_reports_per_page' => 15,
