@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Enums\PhotoType;
 use App\Enums\ReportStatus;
+use App\Events\ReportSubmitted;
 use App\Models\Report;
 use App\Models\User;
 use App\Services\ImageProcessor;
@@ -19,6 +20,7 @@ use Throwable;
 /**
  * Creates a report in `submitted` together with the first history row (old_status = null),
  * its photos and the author's follow. Creation is not a status transition, so it does not go through ChangeReportStatus (B027).
+ * Dispatches ReportSubmitted after the commit (new-report alert to the city office, B053).
  */
 class SubmitReport
 {
@@ -62,6 +64,8 @@ class SubmitReport
                 foreach ($jpegs as $jpeg) {
                     $this->photos->store($report, $jpeg, PhotoType::Report, $author);
                 }
+
+                ReportSubmitted::dispatch($report);
 
                 return $report;
             });

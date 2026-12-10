@@ -105,6 +105,12 @@ return [
     'password_reset_path' => '/reset-password',
 
     /*
+     * Mailbox of the city office that gets an e-mail about every new report (B053). Use a test
+     * mailbox only (locally Mailpit catches everything); empty = no new-report alerts.
+     */
+    'municipal_alert_email' => env('MUNICIPAL_ALERT_EMAIL'),
+
+    /*
      * SPA page with the report details, linked from status-change notifications ({id} = report ID).
      */
     'report_path' => '/reports/{id}',
