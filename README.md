@@ -157,6 +157,7 @@ Na stagingu dane demo przywraca `php artisan menel:reset-demo --force`: **usuwa 
 | `MAIL_MAILER` | sposób wysyłki maili | `smtp` |
 | `MAIL_HOST` / `MAIL_PORT` | serwer SMTP (lokalnie Mailpit w sieci Compose) | `mailpit` / `1025` |
 | `MAIL_FROM_ADDRESS` / `MAIL_FROM_NAME` | nadawca maili | `no-reply@menel.local` / `APP_NAME` |
+| `MUNICIPAL_ALERT_EMAIL` | skrzynka urzędu, która dostaje maila o każdym nowym zgłoszeniu; **tylko skrzynka testowa** (lokalnie wszystko łapie Mailpit); puste = brak powiadomień | `urzad@menel.local` (`.env.example`) |
 
 ## Przydatne polecenia
 | Polecenie | Opis |
