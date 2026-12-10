@@ -13,6 +13,9 @@ enum AuditAction: string
     /** Report (re)assigned to an officer (B044). */
     case ReportAssigned = 'report.assigned';
 
+    /** Assignee removed from an open report because their account was deactivated (B058). */
+    case ReportUnassigned = 'report.unassigned';
+
     /** User role changed by an admin (B058). */
     case UserRoleChanged = 'user.role_changed';
 
