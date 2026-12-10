@@ -18,11 +18,14 @@ return [
     |
     */
 
+    // Default: local hosts + APP_URL + the FRONTEND_URL host (e.g. localhost:5173), so the SPA works without extra config.
     'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
+        '%s%s%s',
         'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
         Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
+        ($frontend = parse_url((string) env('FRONTEND_URL', 'http://localhost:5173'))) && isset($frontend['host'])
+            ? ','.$frontend['host'].(isset($frontend['port']) ? ':'.$frontend['port'] : '')
+            : '',
     ))),
 
     /*
