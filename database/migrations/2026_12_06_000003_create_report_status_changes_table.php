@@ -10,7 +10,6 @@ return new class extends Migration
     {
         $statuses = ['submitted', 'accepted', 'assigned', 'in_progress', 'resolved', 'rejected'];
 
-        // Append-only history of status changes (no updated_at).
         Schema::create('report_status_changes', function (Blueprint $table) use ($statuses) {
             $table->id();
             $table->foreignId('report_id')->constrained()->cascadeOnDelete();

@@ -92,8 +92,6 @@ class ReportController extends Controller
             abort(404);
         }
 
-        // Public route (no `auth`): statefulApi() still starts the SPA session, so the default `web`
-        // guard returns the signed-in user, or null for guests.
         /** @var User|null $viewer */
         $viewer = $request->user();
 

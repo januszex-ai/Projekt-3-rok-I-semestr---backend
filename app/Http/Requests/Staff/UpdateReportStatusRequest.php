@@ -9,10 +9,6 @@ use Illuminate\Validation\Validator;
 
 class UpdateReportStatusRequest extends FormRequest
 {
-    /**
-     * Statuses this endpoint can set. `assigned` needs an assignee (POST /staff/reports/{report}/assign, B044)
-     * and `resolved` an after-fix photo (POST /staff/reports/{report}/resolve, B047).
-     */
     public const TARGETS = [ReportStatus::Accepted, ReportStatus::Rejected, ReportStatus::InProgress];
 
     public function authorize(): bool
@@ -26,12 +22,7 @@ class UpdateReportStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-            /**
-             * New status: `accepted` (from `submitted`), `rejected` (from `submitted` or `accepted`)
-             * or `in_progress` (from `assigned`). Other transitions respond 422.
-             */
             'status' => ['required', 'string', Rule::enum(ReportStatus::class)],
-            /** Required when `status` is `rejected` (shown to the author); not allowed otherwise. */
             'reason' => ['required_if:status,rejected', 'prohibited_unless:status,rejected', 'nullable', 'string', 'max:1000'],
         ];
     }

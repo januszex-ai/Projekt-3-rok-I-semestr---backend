@@ -64,10 +64,9 @@ class ReportStoreTest extends TestCase
                 'lng' => 16.1612345,
                 'upvotes_count' => 0,
                 'has_upvoted' => false,
-                'is_following' => true, // the author follows automatically
+                'is_following' => true,
                 'photos' => [],
                 'after_fix_photos' => [],
-                // The first history entry is written by the submission itself.
                 'history' => [
                     ['status' => 'submitted', 'changed_at' => $report->created_at->toIso8601String()],
                 ],
@@ -78,7 +77,6 @@ class ReportStoreTest extends TestCase
         $this->assertSame(ReportStatus::Submitted, $report->status);
         $this->assertNull($report->assigned_to_id);
 
-        // Coordinates are stored with the correct axis order (checked by MySQL itself).
         $stored = DB::selectOne('SELECT ST_Latitude(location) AS lat, ST_Longitude(location) AS lng FROM reports WHERE id = ?', [$report->id]);
         $this->assertEqualsWithDelta(51.2101234, $stored->lat, 1e-7);
         $this->assertEqualsWithDelta(16.1612345, $stored->lng, 1e-7);
@@ -238,7 +236,6 @@ class ReportStoreTest extends TestCase
         foreach (['201', '401', '403', '422'] as $status) {
             $this->assertArrayHasKey($status, $operation['responses']);
         }
-        // File uploads (`photos[]`, B033) make Scramble document the body as multipart/form-data.
         $this->assertSame('#/components/schemas/StoreReportRequest', $operation['requestBody']['content']['multipart/form-data']['schema']['$ref']);
         $this->assertEqualsCanonicalizing(['category_id', 'lat', 'lng', 'description'], $docs->json('components.schemas.StoreReportRequest.required'));
         $this->assertSame((float) config('menel.bbox.min_lat'), (float) $docs->json('components.schemas.StoreReportRequest.properties.lat.minimum'));

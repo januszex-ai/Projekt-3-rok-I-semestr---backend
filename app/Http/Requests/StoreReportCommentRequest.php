@@ -10,9 +10,6 @@ use Illuminate\Support\Facades\Gate;
 
 class StoreReportCommentRequest extends FormRequest
 {
-    /**
-     * Officers and admins only (ReportCommentPolicy::create); runs before validation.
-     */
     public function authorize(): Response
     {
         /** @var Report $report */
@@ -27,7 +24,6 @@ class StoreReportCommentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            /** Plain text (HTML is not interpreted), up to 2000 characters. */
             'body' => ['required', 'string', 'max:2000'],
         ];
     }

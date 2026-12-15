@@ -21,7 +21,6 @@ class ReportNearbyTest extends TestCase
 
     private const LNG = 16.1600000;
 
-    /** Sphere radius used by MySQL's ST_Distance_Sphere. */
     private const EARTH_RADIUS_M = 6370986;
 
     private Category $category;
@@ -33,9 +32,6 @@ class ReportNearbyTest extends TestCase
         $this->category = Category::factory()->create();
     }
 
-    /**
-     * A report $north / $east metres away from the search point (negative = south / west).
-     */
     private function reportAt(float $north, float $east = 0, ?Category $category = null, ReportStatus $status = ReportStatus::Submitted): Report
     {
         $lat = self::LAT + rad2deg($north / self::EARTH_RADIUS_M);
@@ -120,7 +116,7 @@ class ReportNearbyTest extends TestCase
     {
         $byDistance = [];
         foreach ([70, 10, 60, 30, 20, 50, 40] as $metres) {
-            $byDistance[$metres] = $this->reportAt(-$metres, $metres / 2)->id; // south-east, mixed creation order
+            $byDistance[$metres] = $this->reportAt(-$metres, $metres / 2)->id;
         }
         ksort($byDistance);
 
@@ -128,7 +124,7 @@ class ReportNearbyTest extends TestCase
 
         $this->assertSame(array_slice(array_values($byDistance), 0, 5), $this->ids($response));
         $distances = array_column($response->json('data'), 'distance_m');
-        $this->assertSame([11, 22, 34, 45, 56], $distances); // metres south * sqrt(1.25), rounded
+        $this->assertSame([11, 22, 34, 45, 56], $distances);
     }
 
     public function test_radius_can_be_widened_up_to_500_m(): void
@@ -141,9 +137,6 @@ class ReportNearbyTest extends TestCase
         $this->assertSame([$at150->id, $at490->id], $this->ids($this->nearby(['radius' => 500])));
     }
 
-    /**
-     * The bounding-box pre-filter must not cut off reports close to the circle edge in any direction.
-     */
     public function test_reports_near_the_circle_edge_are_found_in_every_direction(): void
     {
         $inside = [
@@ -151,11 +144,11 @@ class ReportNearbyTest extends TestCase
             $this->reportAt(-98, 0),
             $this->reportAt(0, 98),
             $this->reportAt(0, -98),
-            $this->reportAt(69, 69), // ~97.6 m north-east
+            $this->reportAt(69, 69),
         ];
         $this->reportAt(102, 0);
         $this->reportAt(0, -102);
-        $this->reportAt(72, 72); // ~101.8 m
+        $this->reportAt(72, 72);
 
         $this->assertEqualsCanonicalizing(
             array_map(fn (Report $report): int => $report->id, $inside),

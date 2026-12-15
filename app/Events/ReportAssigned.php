@@ -8,10 +8,6 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-/**
- * A report was assigned or re-assigned to a staff member (AssignReport). Dispatched only after
- * the DB transaction commits, so listeners never see a rolled-back assignment.
- */
 class ReportAssigned implements ShouldDispatchAfterCommit
 {
     use Dispatchable, SerializesModels;

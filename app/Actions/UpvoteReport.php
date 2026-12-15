@@ -7,10 +7,6 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Adds or removes a user's upvote. Both operations are idempotent; reports in a final
- * status (resolved, rejected) no longer accept changes, so their count stays frozen.
- */
 class UpvoteReport
 {
     /**
@@ -25,7 +21,6 @@ class UpvoteReport
         try {
             $report->upvoters()->attach($user->id);
         } catch (UniqueConstraintViolationException) {
-            // Already upvoted (double click or concurrent request): the primary key keeps one row.
             return false;
         }
 

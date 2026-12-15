@@ -7,9 +7,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
-/**
- * The `role` and `active` aliases wired into real routes (as staff/admin groups will use them).
- */
 class RoleAccessTest extends TestCase
 {
     use RefreshDatabase;

@@ -45,14 +45,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/reports/{report}/comments', [ReportCommentController::class, 'store'])->name('reports.comments.store');
     });
 
-    // The signed-in user's own data (guest → 401, inactive → 403).
     Route::prefix('me')->name('me.')->middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/reports', [MyReportController::class, 'index'])->name('reports.index');
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     });
 
-    // City staff panel: officers and admins (guest → 401, inactive or resident → 403).
     Route::prefix('staff')->name('staff.')->middleware(['auth:sanctum', 'role:officer,admin'])->group(function () {
         Route::get('/reports', [StaffReportController::class, 'index'])->name('reports.index');
         Route::patch('/reports/{report}/status', [ReportStatusController::class, 'update'])->name('reports.status.update');
@@ -61,7 +59,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/users', [StaffUserController::class, 'index'])->name('users.index');
     });
 
-    // Admin panel: admins only (guest → 401, inactive, resident or officer → 403).
     Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'role:admin'])->group(function () {
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::patch('/users/{user}', [AdminUserController::class, 'update'])->whereNumber('user')->name('users.update');
@@ -84,8 +81,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/reset-password', 'reset')->name('password.reset');
     });
 
-    // Full-page browser redirects (the callback comes from Google, without an SPA Origin/Referer), so they
-    // always start the session themselves instead of relying on Sanctum's stateful-domain detection.
     Route::prefix('auth/google')->name('auth.google.')->controller(GoogleAuthController::class)
         ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
         ->middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class])

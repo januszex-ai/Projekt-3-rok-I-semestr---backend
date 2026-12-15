@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One heatmap point: the location of a report (GET /api/v1/admin/stats/heatmap).
- *
  * @mixin Report
  */
 class HeatmapPointResource extends JsonResource

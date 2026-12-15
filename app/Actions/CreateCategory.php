@@ -8,10 +8,6 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Creates a report category on behalf of an admin (B059) and writes a `category.created` audit entry
- * with the stored values, in one transaction.
- */
 class CreateCategory
 {
     public function __construct(

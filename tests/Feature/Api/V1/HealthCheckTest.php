@@ -21,7 +21,6 @@ class HealthCheckTest extends TestCase
     {
         $connection = config('database.default');
 
-        // Point the default connection at a closed port so connecting fails immediately.
         config([
             "database.connections.{$connection}.host" => '127.0.0.1',
             "database.connections.{$connection}.port" => 1,

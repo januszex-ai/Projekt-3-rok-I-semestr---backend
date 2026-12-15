@@ -75,7 +75,6 @@ class ApiDocumentationTest extends TestCase
             ->assertJsonPath('components.securitySchemes.sanctumCookie.name', config('session.cookie'))
             ->assertJsonPath('security', [['sanctumCookie' => []]]);
 
-        // Routes behind auth:sanctum inherit the global cookie requirement (no public override).
         $this->assertArrayNotHasKey('security', $response->json('paths./v1/auth/me.get'));
     }
 }

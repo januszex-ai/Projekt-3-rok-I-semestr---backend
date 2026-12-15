@@ -8,10 +8,6 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * Body of POST /api/v1/staff/reports/{report}/assign.
- * Access (officer/admin) is checked by the `role` middleware on the route group.
- */
 class AssignReportRequest extends FormRequest
 {
     public function authorize(): bool
@@ -25,7 +21,6 @@ class AssignReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            /** ID of an active officer or admin (see GET /api/v1/staff/users). */
             'assigned_to_id' => [
                 'required',
                 'integer',

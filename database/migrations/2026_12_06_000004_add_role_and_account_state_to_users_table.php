@@ -10,18 +10,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Values hard-coded (not read from App\Enums\UserRole) so this migration never changes.
             $table->enum('role', ['resident', 'officer', 'admin'])->default('resident')->after('email')->index();
             $table->boolean('is_active')->default(true)->after('role');
             $table->string('google_id')->nullable()->unique()->after('is_active');
-            // Accounts created through Google sign-in (B030) have no password.
             $table->string('password')->nullable()->change();
         });
     }
 
     public function down(): void
     {
-        // Password-less (Google) accounts get an unusable value so NOT NULL can be restored.
         DB::table('users')->whereNull('password')->update(['password' => '']);
 
         Schema::table('users', function (Blueprint $table) {

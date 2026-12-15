@@ -9,11 +9,6 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Route guard for role-restricted groups, e.g. `role:officer,admin` (staff) or `role:admin`.
- *
- * Guest → 401, inactive account → 403, role not listed → 403.
- */
 class EnsureUserHasRole
 {
     /**
@@ -21,7 +16,6 @@ class EnsureUserHasRole
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // Fail loudly on a typo in the route definition (e.g. `role:oficer`).
         $allowed = array_map(fn (string $role): UserRole => UserRole::from($role), $roles);
 
         $user = $request->user();

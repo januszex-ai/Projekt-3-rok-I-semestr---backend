@@ -36,8 +36,6 @@ class ChangeReportStatusTest extends TestCase
     }
 
     /**
-     * Every pair of statuses with the expected result, derived from the lifecycle in CLAUDE.md section 6.
-     *
      * @return array<string, array{ReportStatus, ReportStatus, bool}>
      */
     public static function transitions(): array
@@ -122,7 +120,7 @@ class ChangeReportStatusTest extends TestCase
 
         $this->assertDatabaseHas('reports', ['id' => $report->id, 'status' => 'rejected', 'rejection_reason' => 'Not in Legnica.']);
         $this->assertDatabaseHas('report_status_changes', ['report_id' => $report->id, 'new_status' => 'rejected', 'reason' => 'Not in Legnica.']);
-        $this->assertEquals(['status' => 'rejected', 'reason' => 'Not in Legnica.'], AuditLog::query()->sole()->new_values); // MySQL JSON reorders keys
+        $this->assertEquals(['status' => 'rejected', 'reason' => 'Not in Legnica.'], AuditLog::query()->sole()->new_values);
         Event::assertDispatched(ReportStatusChanged::class, fn (ReportStatusChanged $event): bool => $event->reason === 'Not in Legnica.');
     }
 
@@ -167,7 +165,6 @@ class ChangeReportStatusTest extends TestCase
         $stale = Report::query()->findOrFail($report->id);
         $this->action()->handle($report, ReportStatus::Rejected, $this->officer, 'Spam.');
 
-        // $stale still says `submitted`, but the report is already rejected (final).
         $this->expectException(ValidationException::class);
         $this->action()->handle($stale, ReportStatus::Accepted, $this->officer);
     }

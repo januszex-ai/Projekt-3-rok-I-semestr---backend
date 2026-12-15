@@ -57,8 +57,8 @@ class ReportTest extends TestCase
     public function test_within_bbox_scope_returns_only_reports_inside(): void
     {
         $inside = Report::factory()->at(51.2100, 16.1600)->create();
-        Report::factory()->at(51.2500, 16.1600)->create(); // north of the box
-        Report::factory()->at(51.2100, 16.2500)->create(); // east of the box (would match if lat/lng were swapped)
+        Report::factory()->at(51.2500, 16.1600)->create();
+        Report::factory()->at(51.2100, 16.2500)->create();
 
         $ids = Report::query()->withinBbox(51.20, 16.15, 51.22, 16.17)->pluck('id')->all();
 
@@ -68,8 +68,8 @@ class ReportTest extends TestCase
     public function test_nearby_scope_filters_by_distance_in_metres(): void
     {
         $center = new Point(51.2100000, 16.1600000);
-        $close = Report::factory()->at(51.2104000, 16.1600000)->create(); // ~44 m north
-        Report::factory()->at(51.2200000, 16.1600000)->create(); // ~1.1 km north
+        $close = Report::factory()->at(51.2104000, 16.1600000)->create();
+        Report::factory()->at(51.2200000, 16.1600000)->create();
 
         $ids = Report::query()->nearby($center, 100)->pluck('id')->all();
 
@@ -79,13 +79,12 @@ class ReportTest extends TestCase
     public function test_with_distance_from_scope_adds_the_distance_in_metres(): void
     {
         $center = new Point(51.2100000, 16.1600000);
-        $report = Report::factory()->at(51.2104000, 16.1600000)->create(); // 0.0004° north
+        $report = Report::factory()->at(51.2104000, 16.1600000)->create();
 
         $found = Report::query()->withDistanceFrom($center)->findOrFail($report->id);
 
-        // 0.0004° of latitude on MySQL's sphere (R = 6 370 986 m).
         $this->assertEqualsWithDelta(deg2rad(0.0004) * 6370986, $found->distance_m, 0.01);
-        $this->assertEqualsWithDelta(51.2104, $found->lat, 1e-7); // all report columns are still selected
+        $this->assertEqualsWithDelta(51.2104, $found->lat, 1e-7);
     }
 
     public function test_relations_and_defaults(): void

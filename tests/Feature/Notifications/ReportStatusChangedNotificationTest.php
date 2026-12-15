@@ -39,7 +39,6 @@ class ReportStatusChangedNotificationTest extends TestCase
         $this->officer = User::factory()->officer()->create();
         $category = Category::factory()->create(['name' => 'Oświetlenie uliczne']);
         $this->report = Report::factory()->for($category)->create();
-        // The author follows their own report (like after POST /reports).
         $this->report->followers()->attach($this->report->author_id);
     }
 
@@ -101,7 +100,6 @@ class ReportStatusChangedNotificationTest extends TestCase
         Notification::fake();
 
         try {
-            // Invalid transition: ChangeReportStatus throws inside its transaction.
             $this->changeStatus(ReportStatus::Resolved);
         } catch (ValidationException) {
         }
@@ -129,10 +127,8 @@ class ReportStatusChangedNotificationTest extends TestCase
         ], $stored->data);
         $this->assertNull($stored->read_at);
 
-        // MAIL_MAILER=array (phpunit.xml) keeps the real, rendered messages. Mail::fake() cannot be used here:
-        // the notification mail channel sends the Mailable's rendered view, which the fake ignores.
         $messages = collect(Mail::mailer('array')->getSymfonyTransport()->messages());
-        $this->assertCount(2, $messages); // the author and the follower
+        $this->assertCount(2, $messages);
         $mail = $messages->first(fn ($sent): bool => $sent->getEnvelope()->getRecipients()[0]->getAddress() === 'obserwator@example.com');
         $this->assertNotNull($mail);
         $email = $mail->getOriginalMessage();

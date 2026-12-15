@@ -9,8 +9,6 @@ use PHPUnit\Framework\TestCase;
 class ReportStatusTest extends TestCase
 {
     /**
-     * Every allowed transition from CLAUDE.md section 6.
-     *
      * @return array<string, array{ReportStatus, ReportStatus}>
      */
     public static function allowedTransitions(): array

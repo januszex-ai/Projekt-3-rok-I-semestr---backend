@@ -11,13 +11,6 @@ use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/**
- * The only way to change a report's status (CLAUDE.md section 6), used by B027, B044 and B047.
- *
- * In one transaction it validates the transition against ReportStatus::canTransitionTo(), updates the
- * report, adds a `report_status_changes` row and an audit log entry. ReportStatusChanged is dispatched
- * after the commit.
- */
 class ChangeReportStatus
 {
     public function __construct(private readonly AuditLogger $audit) {}
@@ -36,7 +29,6 @@ class ChangeReportStatus
         }
 
         return DB::transaction(function () use ($report, $newStatus, $actor, $reason): Report {
-            // Re-read under a row lock: two officers changing the same report at once must not both pass the check.
             $locked = Report::query()->lockForUpdate()->findOrFail($report->getKey());
             $oldStatus = $locked->status;
 

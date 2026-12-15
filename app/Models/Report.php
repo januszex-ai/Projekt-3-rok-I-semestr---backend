@@ -17,9 +17,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Status, assignee, rejection reason and resolved_at are intentionally not fillable:
- * they change only through domain actions (ChangeReportStatus).
- *
  * @property Point $location
  * @property ReportStatus $status
  * @property Carbon|null $resolved_at
@@ -37,7 +34,6 @@ class Report extends Model
     /** @use HasFactory<ReportFactory> */
     use HasFactory;
 
-    /** Earth radius used by MySQL's ST_Distance_Sphere (default), in metres. */
     private const EARTH_RADIUS_M = 6370986;
 
     /**
@@ -84,8 +80,6 @@ class Report extends Model
     }
 
     /**
-     * Status history, oldest first (id breaks ties within the same second).
-     *
      * @return HasMany<ReportStatusChange, $this>
      */
     public function statusChanges(): HasMany
@@ -94,8 +88,6 @@ class Report extends Model
     }
 
     /**
-     * Photos in upload order (report photos and, after B047, after-fix photos).
-     *
      * @return HasMany<ReportPhoto, $this>
      */
     public function photos(): HasMany
@@ -104,8 +96,6 @@ class Report extends Model
     }
 
     /**
-     * Official staff comments, oldest first.
-     *
      * @return HasMany<ReportComment, $this>
      */
     public function comments(): HasMany
@@ -114,8 +104,6 @@ class Report extends Model
     }
 
     /**
-     * Users who upvoted the report ("this affects me too"); at most one row per user.
-     *
      * @return BelongsToMany<User, $this>
      */
     public function upvoters(): BelongsToMany
@@ -123,9 +111,6 @@ class Report extends Model
         return $this->belongsToMany(User::class, 'report_upvotes');
     }
 
-    /**
-     * Loads `upvotes_count` and `has_upvoted` (whether $viewer upvoted; always false for guests).
-     */
     public function loadUpvoteState(?User $viewer): static
     {
         $this->loadCount('upvoters as upvotes_count');
@@ -140,8 +125,6 @@ class Report extends Model
     }
 
     /**
-     * Users who follow the report (status-change notifications); the author follows automatically.
-     *
      * @return BelongsToMany<User, $this>
      */
     public function followers(): BelongsToMany
@@ -149,9 +132,6 @@ class Report extends Model
         return $this->belongsToMany(User::class, 'report_followers');
     }
 
-    /**
-     * Loads `is_following` (whether $viewer follows the report; always false for guests).
-     */
     public function loadFollowState(?User $viewer): static
     {
         if ($viewer === null) {
@@ -180,8 +160,6 @@ class Report extends Model
     }
 
     /**
-     * Reports inside a lat/lng bounding box (uses the SPATIAL INDEX).
-     *
      * @param  Builder<Report>  $query
      */
     public function scopeWithinBbox(Builder $query, float $minLat, float $minLng, float $maxLat, float $maxLng): void
@@ -195,17 +173,10 @@ class Report extends Model
     }
 
     /**
-     * Reports within $radius metres of a point (great-circle distance).
-     *
-     * ST_Distance_Sphere cannot use the SPATIAL INDEX, so the query is first narrowed to the
-     * bounding box of the circle (MBRContains, which can), and the exact distance is checked
-     * only for the reports inside it.
-     *
      * @param  Builder<Report>  $query
      */
     public function scopeNearby(Builder $query, Point $point, float $radius): void
     {
-        // Angular radius on the sphere used by ST_Distance_Sphere; +0.1% so the box never cuts the circle.
         $angle = $radius * 1.001 / self::EARTH_RADIUS_M;
         $dLat = rad2deg($angle);
         $dLng = rad2deg(asin(min(1.0, sin($angle) / cos(deg2rad($point->lat)))));
@@ -222,8 +193,6 @@ class Report extends Model
     }
 
     /**
-     * Adds a `distance_m` column: great-circle distance in metres from the point.
-     *
      * @param  Builder<Report>  $query
      */
     public function scopeWithDistanceFrom(Builder $query, Point $point): void

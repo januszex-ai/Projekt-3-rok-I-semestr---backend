@@ -5,10 +5,6 @@ namespace Database\Seeders;
 use App\Models\Category;
 use Illuminate\Database\Seeder;
 
-/**
- * Report categories. Idempotent: matched by slug, so it can run on any environment.
- * Names are user-facing (Polish); icons are Lucide icon names used by the frontend.
- */
 class CategorySeeder extends Seeder
 {
     /**

@@ -7,10 +7,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Console\Attribute\AsCommand;
 
-/**
- * Restores the demo state on staging (B070): drops every table, migrates, seeds DemoSeeder and removes
- * uploaded report photos. Meant for a demo/staging database only — all real data is lost.
- */
 #[AsCommand(name: 'menel:reset-demo')]
 class ResetDemoData extends Command
 {

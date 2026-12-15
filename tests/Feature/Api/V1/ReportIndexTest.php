@@ -16,7 +16,6 @@ class ReportIndexTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Legnica bbox in the API order minLng,minLat,maxLng,maxLat. */
     private const LEGNICA = '16.05,51.15,16.28,51.26';
 
     public function test_guest_gets_light_markers_inside_the_bbox(): void
@@ -46,8 +45,8 @@ class ReportIndexTest extends TestCase
     public function test_bbox_filter_returns_only_reports_inside(): void
     {
         $inside = Report::factory()->at(51.2100, 16.1600)->create();
-        Report::factory()->at(51.2500, 16.1600)->create(); // north of the box
-        Report::factory()->at(51.2100, 16.2500)->create(); // east of the box; would match with swapped axes
+        Report::factory()->at(51.2500, 16.1600)->create();
+        Report::factory()->at(51.2100, 16.2500)->create();
 
         $this->getJson('/api/v1/reports?bbox=16.15,51.20,16.17,51.22')
             ->assertOk()

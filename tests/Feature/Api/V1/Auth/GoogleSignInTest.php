@@ -159,7 +159,6 @@ class GoogleSignInTest extends TestCase
 
     public function test_callback_without_the_session_state_is_rejected(): void
     {
-        // Real Socialite: the state in the URL does not match the (empty) session, e.g. a forged link.
         $this->get(self::CALLBACK)->assertRedirect($this->frontend('status=error&reason=invalid_state'));
 
         $this->assertGuest('web');
@@ -187,8 +186,6 @@ class GoogleSignInTest extends TestCase
 
         $this->get(self::CALLBACK)->assertRedirect($this->frontend('status=success'));
 
-        // In-process tests keep the guard's user instance between requests; a real next request loads
-        // it from the database (otherwise JsonResource answers 201 for a model created in this process).
         auth('web')->setUser(User::query()->sole());
 
         config(['sanctum.stateful' => ['spa.menel.test']]);

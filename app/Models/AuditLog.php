@@ -12,9 +12,6 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use LogicException;
 
 /**
- * Append-only audit entry. Write it only through App\Services\AuditLogger;
- * updating or deleting a saved row throws.
- *
  * @property AuditAction $action
  * @property array<string, mixed>|null $old_values
  * @property array<string, mixed>|null $new_values
@@ -54,8 +51,6 @@ class AuditLog extends Model
     }
 
     /**
-     * The changed record (report, user or category).
-     *
      * @return MorphTo<Model, $this>
      */
     public function subject(): MorphTo

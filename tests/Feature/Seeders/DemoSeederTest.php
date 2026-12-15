@@ -138,7 +138,6 @@ class DemoSeederTest extends TestCase
             $this->assertTrue($report->created_at->greaterThan($now->copy()->subDays(80)));
         }
 
-        // Every status change and assignment is in the audit log, like through the API.
         $this->assertSame(
             DB::table('report_status_changes')->whereNotNull('old_status')->count(),
             AuditLog::query()->where('action', AuditAction::ReportStatusChanged)->count(),
@@ -160,7 +159,6 @@ class DemoSeederTest extends TestCase
             $this->assertSame('image/jpeg', Storage::disk('public')->mimeType($photo->path));
         }
 
-        // Exactly one after-fix photo per resolved report, none elsewhere.
         $resolvedIds = Report::query()->where('status', ReportStatus::Resolved)->pluck('id')->sort()->values();
         $this->assertEquals($resolvedIds, ReportPhoto::query()->where('type', PhotoType::AfterFix)->pluck('report_id')->sort()->values());
 
@@ -174,7 +172,6 @@ class DemoSeederTest extends TestCase
         foreach ($upvotes as $upvote) {
             $report = $reports[$upvote->report_id];
             $this->assertNotSame($report->author_id, $upvote->user_id, 'Authors do not upvote their own reports');
-            // Upvoted while the report was still open (before its second history entry).
             $next = $report->statusChanges->get(1);
             if ($next !== null) {
                 $this->assertTrue(Carbon::parse($upvote->created_at)->lessThan($next->created_at));
@@ -190,7 +187,7 @@ class DemoSeederTest extends TestCase
 
         $this->getJson('/api/v1/reports?bbox='.implode(',', [$bbox['min_lng'], $bbox['min_lat'], $bbox['max_lng'], $bbox['max_lat']]))
             ->assertOk()
-            ->assertJsonCount(26, 'data'); // open reports; resolved/rejected are hidden by default
+            ->assertJsonCount(26, 'data');
 
         $this->actingAs($officer)->getJson('/api/v1/staff/reports')
             ->assertOk()
@@ -228,7 +225,6 @@ class DemoSeederTest extends TestCase
     {
         $this->app['env'] = 'production';
 
-        // db:seed asks for confirmation in production; --force answers it like a deploy script would.
         $this->artisan('db:seed', ['--class' => DemoSeeder::class, '--force' => true])
             ->expectsOutputToContain('DemoSeeder skipped')
             ->assertSuccessful();

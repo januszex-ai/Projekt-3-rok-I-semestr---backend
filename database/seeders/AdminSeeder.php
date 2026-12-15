@@ -6,10 +6,6 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-/**
- * Test administrator (board S0.3.2). Idempotent: matched by e-mail; an existing
- * account is promoted to an active admin but its password is never overwritten.
- */
 class AdminSeeder extends Seeder
 {
     public function run(): void

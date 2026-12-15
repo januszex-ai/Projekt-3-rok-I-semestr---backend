@@ -25,8 +25,6 @@ class PointCastTest extends TestCase
 
     public function test_encodes_mysql_internal_format_with_longitude_first(): void
     {
-        // Bytes produced by MySQL 8.4 for:
-        // ST_GeomFromText('POINT(16.1612345 51.2101234)', 4326, 'axis-order=long-lat')
         $mysql = hex2bin('E61000000101000000A67C08AA46293040EA8FD552E59A4940');
 
         $this->assertSame($mysql, (new PointCast)->set(new Report, 'location', new Point(51.2101234, 16.1612345), []));

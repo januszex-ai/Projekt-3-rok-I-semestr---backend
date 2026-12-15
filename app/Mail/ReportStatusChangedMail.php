@@ -7,10 +7,6 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-/**
- * Polish e-mail to a follower: the report's category, its new status and a link to the report in the SPA.
- * Built by ReportStatusChangedNotification::toMail(), which already runs on the queue.
- */
 class ReportStatusChangedMail extends Mailable
 {
     use Queueable;

@@ -2,14 +2,6 @@
 
 namespace App\Enums;
 
-/**
- * Lifecycle of a report. The transition table below is the single source of truth;
- * every status change must go through App\Actions\ChangeReportStatus.
- *
- * submitted ──► accepted ──► assigned ──► in_progress ──► resolved
- *     │             │
- *     └──► rejected ◄┘
- */
 enum ReportStatus: string
 {
     case Submitted = 'submitted';
@@ -20,8 +12,6 @@ enum ReportStatus: string
     case Rejected = 'rejected';
 
     /**
-     * Statuses this status may change to.
-     *
      * @return list<self>
      */
     public function allowedTransitions(): array
@@ -40,9 +30,6 @@ enum ReportStatus: string
         return in_array($target, $this->allowedTransitions(), true);
     }
 
-    /**
-     * User-facing Polish label (e-mails, notifications).
-     */
     public function label(): string
     {
         return match ($this) {
@@ -56,8 +43,6 @@ enum ReportStatus: string
     }
 
     /**
-     * Statuses of reports that are still being handled (neither resolved nor rejected).
-     *
      * @return list<self>
      */
     public static function open(): array
@@ -65,9 +50,6 @@ enum ReportStatus: string
         return [self::Submitted, self::Accepted, self::Assigned, self::InProgress];
     }
 
-    /**
-     * Final statuses cannot change anymore.
-     */
     public function isFinal(): bool
     {
         return $this->allowedTransitions() === [];

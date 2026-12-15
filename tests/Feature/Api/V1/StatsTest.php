@@ -29,16 +29,13 @@ class StatsTest extends TestCase
 
         $this->roads = Category::factory()->create(['name' => 'Drogi', 'slug' => 'drogi', 'icon' => 'construction']);
         $this->lighting = Category::factory()->create(['name' => 'Oświetlenie', 'slug' => 'oswietlenie', 'icon' => 'lightbulb']);
-        $this->benches = Category::factory()->create(['name' => 'Ławki', 'slug' => 'lawki', 'icon' => 'armchair']); // active, no reports
+        $this->benches = Category::factory()->create(['name' => 'Ławki', 'slug' => 'lawki', 'icon' => 'armchair']);
         $this->retired = Category::factory()->inactive()->create(['name' => 'Stara kategoria', 'slug' => 'stara']);
-        Category::factory()->inactive()->create(['name' => 'Pusta wycofana', 'slug' => 'pusta']); // inactive, no reports → hidden
+        Category::factory()->inactive()->create(['name' => 'Pusta wycofana', 'slug' => 'pusta']);
 
         $this->report($this->roads, ReportStatus::Submitted, '2026-12-01 23:00:00');
-        // Resolved after exactly 2 days.
         $this->report($this->roads, ReportStatus::Resolved, '2026-12-02 00:00:00', '2026-12-04 00:00:00');
-        // Rejected reports are never counted.
         $this->report($this->roads, ReportStatus::Rejected, '2026-12-03 10:00:00');
-        // Resolved after exactly 12 hours (0.5 day).
         $this->report($this->lighting, ReportStatus::Resolved, '2026-12-05 12:00:00', '2026-12-06 00:00:00');
         $this->report($this->lighting, ReportStatus::InProgress, '2026-12-10 08:00:00');
         $this->report($this->retired, ReportStatus::Accepted, '2026-11-20 09:00:00');
@@ -69,7 +66,6 @@ class StatsTest extends TestCase
                 'period' => ['from' => null, 'to' => null],
                 'total' => 5,
                 'resolved' => 2,
-                // (2 days + 0.5 day) / 2 = 1.25 → one decimal
                 'average_resolution_days' => 1.3,
                 'categories' => [
                     $this->row($this->roads, 2),
@@ -93,14 +89,12 @@ class StatsTest extends TestCase
                     $this->row($this->roads, 2),
                     $this->row($this->lighting, 1),
                     $this->row($this->benches, 0),
-                    // The retired category has no report in the period, so it is left out.
                 ],
             ]]);
     }
 
     public function test_period_days_are_inclusive_in_utc(): void
     {
-        // Only the report created at 2026-12-01 23:00 UTC.
         $this->getJson('/api/v1/stats?from=2026-12-01&to=2026-12-01')
             ->assertOk()
             ->assertJsonPath('data.total', 1)
@@ -140,12 +134,9 @@ class StatsTest extends TestCase
 
         $this->report($this->roads, ReportStatus::Submitted, '2026-12-10 11:00:00');
 
-        // Same period: served from the cache.
         $this->travel(9)->minutes();
         $this->getJson('/api/v1/stats')->assertJsonPath('data.total', 5);
-        // Another period has its own cache entry.
         $this->getJson('/api/v1/stats?from=2026-12-10')->assertJsonPath('data.total', 2);
-        // After 10 minutes the numbers are recomputed.
         $this->travel(2)->minutes();
         $this->getJson('/api/v1/stats')->assertJsonPath('data.total', 6);
 

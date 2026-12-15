@@ -59,7 +59,6 @@ class CategoryIndexTest extends TestCase
 
         $response = $this->getJson('/api/v1/categories')->assertOk();
 
-        // Only the public category fields: no reports, counts, authors, flags or timestamps.
         $this->assertSame(['id', 'name', 'slug', 'icon'], array_keys($response->json('data.0')));
 
         $body = $response->getContent();
@@ -81,7 +80,6 @@ class CategoryIndexTest extends TestCase
 
     public function test_unknown_query_parameters_are_ignored(): void
     {
-        // The endpoint accepts no input, so there is nothing to reject with 422.
         Category::factory()->create();
         Category::factory()->inactive()->create();
 

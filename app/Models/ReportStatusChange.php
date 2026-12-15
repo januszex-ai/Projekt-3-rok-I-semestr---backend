@@ -9,9 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * Append-only history row; there is no updated_at column.
- */
 #[Fillable(['old_status', 'new_status', 'actor_id', 'reason'])]
 class ReportStatusChange extends Model
 {

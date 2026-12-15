@@ -62,7 +62,7 @@ class MyReportIndexTest extends TestCase
     public function test_only_own_reports_are_returned(): void
     {
         $own = Report::factory()->for($this->resident, 'author')->count(2)->create();
-        Report::factory()->count(3)->create(); // other authors
+        Report::factory()->count(3)->create();
 
         $response = $this->actingAs($this->resident, 'web')->getJson('/api/v1/me/reports')->assertOk();
 

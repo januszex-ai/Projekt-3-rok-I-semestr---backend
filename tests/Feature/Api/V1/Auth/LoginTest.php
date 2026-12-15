@@ -86,7 +86,6 @@ class LoginTest extends AuthTestCase
     {
         $user = User::factory()->inactive()->create(['password' => 'Secret-pass-1']);
 
-        // The account state is revealed only to someone who knows the password.
         $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'wrong-password'])
             ->assertUnprocessable();
     }
@@ -123,7 +122,6 @@ class LoginTest extends AuthTestCase
             $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'wrong-password'])->assertUnprocessable();
         }
 
-        // Even the correct password is refused until the minute passes.
         $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'Secret-pass-1'])
             ->assertTooManyRequests()
             ->assertHeader('Retry-After');

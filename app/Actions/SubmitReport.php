@@ -17,11 +17,6 @@ use Illuminate\Validation\ValidationException;
 use Intervention\Image\Exceptions\DecoderException;
 use Throwable;
 
-/**
- * Creates a report in `submitted` together with the first history row (old_status = null),
- * its photos and the author's follow. Creation is not a status transition, so it does not go through ChangeReportStatus (B027).
- * Dispatches ReportSubmitted after the commit (new-report alert to the city office, B053).
- */
 class SubmitReport
 {
     public function __construct(
@@ -36,7 +31,6 @@ class SubmitReport
      */
     public function handle(User $author, int $categoryId, Point $location, string $description, array $photos = []): Report
     {
-        // Decoding/re-encoding is slow and may reject a broken file, so it happens before the transaction.
         $jpegs = $this->reencode($photos);
         $reportId = null;
 
@@ -58,7 +52,6 @@ class SubmitReport
                     'actor_id' => $author->id,
                 ]);
 
-                // The author follows their own report, so they are notified about every status change.
                 $report->followers()->attach($author->id);
 
                 foreach ($jpegs as $jpeg) {
@@ -70,7 +63,6 @@ class SubmitReport
                 return $report;
             });
         } catch (Throwable $e) {
-            // The report was rolled back, so files already written for it would be orphans.
             if ($reportId !== null) {
                 Storage::disk('public')->deleteDirectory("reports/{$reportId}");
             }

@@ -9,13 +9,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Public report statistics (B055), aggregated in MySQL and cached per period.
- *
- * Rejected reports are excluded everywhere: they are never public (B039/B069), so they must not
- * show up in public numbers either. The period filters by the report's creation time (`created_at`).
- * The result is a plain array, so it can be stored in any cache store.
- */
 class ReportStatistics
 {
     /**
@@ -41,13 +34,11 @@ class ReportStatistics
 
         $resolved = Report::query()->where($inPeriod)->where('status', ReportStatus::Resolved);
 
-        // Average in seconds computed by MySQL, converted to days with one decimal.
         $averageSeconds = (clone $resolved)
             ->whereNotNull('resolved_at')
             ->selectRaw('AVG(TIMESTAMPDIFF(SECOND, created_at, resolved_at)) AS average_seconds')
             ->value('average_seconds');
 
-        // Active categories (also with 0 reports, for charts) and retired ones that still have reports in the period.
         $categories = Category::query()
             ->withCount(['reports' => $inPeriod])
             ->orderBy('name')

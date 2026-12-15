@@ -181,8 +181,8 @@ class StaffReportIndexTest extends TestCase
     {
         $category = Category::factory()->create();
         $match = Report::factory()->for($category)->assignedTo($this->officer)->create();
-        Report::factory()->for($category)->create(); // not mine
-        Report::factory()->assignedTo($this->officer)->create(); // other category
+        Report::factory()->for($category)->create();
+        Report::factory()->assignedTo($this->officer)->create();
 
         $this->assertSame([$match->id], $this->ids($this->list([
             'assigned_to' => 'me',

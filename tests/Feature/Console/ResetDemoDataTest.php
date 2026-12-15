@@ -9,10 +9,6 @@ use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/**
- * The command runs migrate:fresh, which cannot happen inside RefreshDatabase's wrapping transaction,
- * so this class uses DatabaseTruncation and leaves the migrated schema with empty tables behind.
- */
 class ResetDemoDataTest extends TestCase
 {
     use DatabaseTruncation;
@@ -21,8 +17,6 @@ class ResetDemoDataTest extends TestCase
     {
         parent::setUp();
 
-        // DatabaseTruncation only truncates before each test; the command commits real rows, so clean up
-        // after each test too, or the next RefreshDatabase test class would start with demo data.
         $this->beforeApplicationDestroyed(fn () => $this->truncateTablesForAllConnections());
         Storage::fake('public');
         config(['menel.seed_demo.password' => null, 'menel.seed_admin' => ['email' => 'admin@menel.local', 'password' => null]]);
