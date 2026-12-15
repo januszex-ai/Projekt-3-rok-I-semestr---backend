@@ -1,11 +1,30 @@
 name: PR title
 
+# Squash merges use the PR title as the commit message, so it must follow
+# `<ID> - <type>: <description>`, e.g. `B017 - feat: add db health check`.
+# ID = issue prefix (B backend, F frontend, D docs) + 3 digits; any prefix is accepted
+# because an issue from one repository may require changes in another.
+
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
+permissions: {}
+
 jobs:
   pr-title:
-    uses: januszex-ai/.github/.github/workflows/pr-title.yml@main
-    with:
-      prefix: B
+    name: PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title
+        env:
+          # Passed via env (not inlined) to prevent script injection from the title.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^[BFD][0-9]{3} - (feat|fix|docs|chore|test|refactor|ci|style)(\([a-z0-9-]+\))?!?: [^ ].*$'
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "PR title OK: $TITLE"
+          else
+            echo "::error title=Invalid PR title::'$TITLE' does not match '<ID> - <type>: <description>' (e.g. 'B017 - feat: add db health check'). Types: feat, fix, docs, chore, test, refactor, ci, style."
+            exit 1
+          fi

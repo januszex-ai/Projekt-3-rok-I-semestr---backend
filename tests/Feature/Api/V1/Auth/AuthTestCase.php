@@ -1,0 +1,21 @@
+<?php
+
+namespace Tests\Feature\Api\V1\Auth;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+abstract class AuthTestCase extends TestCase
+{
+    use RefreshDatabase;
+
+    protected const SPA_ORIGIN = 'http://spa.menel.test';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['sanctum.stateful' => ['spa.menel.test']]);
+        $this->withHeaders(['Origin' => self::SPA_ORIGIN, 'Referer' => self::SPA_ORIGIN.'/']);
+    }
+}

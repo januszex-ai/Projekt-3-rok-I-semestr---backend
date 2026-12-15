@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MENEL – panel testowy API</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f4f5f7; color: #222; }
+  header { position: sticky; top: 0; z-index: 1000; background: #1f2937; color: #fff; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  header b { margin-right: 8px; }
+  header input { width: 90px; }
+  #who { padding: 2px 8px; border-radius: 4px; background: #374151; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px; }
+  #left { min-width: 0; }
+  #right { position: sticky; top: 52px; align-self: start; height: calc(100vh - 64px); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  details { background: #fff; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px; }
+  summary { cursor: pointer; padding: 8px 10px; font-weight: 600; background: #eef0f3; border-radius: 6px; }
+  .box { padding: 8px 10px; border-top: 1px solid #eee; }
+  .box h4 { margin: 0 0 6px; font-size: 13px; }
+  .box h4 code { font-weight: normal; color: #555; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+  label { font-size: 12px; color: #555; }
+  input, select, textarea, button { font: inherit; padding: 3px 6px; }
+  textarea { width: 100%; }
+  button { cursor: pointer; border: 1px solid #888; border-radius: 4px; background: #fff; }
+  button.go { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button.warn { background: #dc2626; color: #fff; border-color: #dc2626; }
+  #map { height: 300px; border-radius: 6px; }
+  #resp { flex: 1; overflow: auto; background: #111827; color: #d1fae5; padding: 8px; border-radius: 6px; margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+  #respHead { font-family: monospace; font-size: 13px; padding: 6px 8px; border-radius: 6px; background: #fff; border: 1px solid #ddd; }
+  #history { max-height: 160px; overflow: auto; background: #fff; border: 1px solid #ddd; border-radius: 6px; font-family: monospace; font-size: 12px; }
+  #history div { padding: 2px 6px; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+  #history div:hover { background: #f3f4f6; }
+  .s2 { color: #15803d; } .s4 { color: #b45309; } .s5, .serr { color: #dc2626; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; margin-top: 6px; }
+  td, th { border: 1px solid #e5e7eb; padding: 3px 5px; text-align: left; vertical-align: top; }
+  th { background: #f9fafb; }
+  a.pick { color: #2563eb; cursor: pointer; text-decoration: underline; }
+  .ok { background: #dcfce7; } .exp { background: #f3f4f6; color: #666; } .bad { background: #fee2e2; }
+  .thumbs img { height: 90px; margin: 4px 4px 0 0; border: 1px solid #ccc; }
+  .hint { font-size: 12px; color: #666; }
+</style>
+</head>
+<body>
+<header>
+  <b>MENEL – panel testowy</b>
+  <span id="who">gość</span>
+  <label style="color:#ccc">hasło <input id="qpass" value="password"></label>
+  <button onclick="quick('admin@menel.local')">admin</button>
+  <button onclick="quick('urzednik1@menel.local')">urzędnik1</button>
+  <button onclick="quick('urzednik2@menel.local')">urzędnik2</button>
+  <button onclick="quick('mieszkaniec@menel.local')">mieszkaniec</button>
+  <button onclick="quick('mieszkaniec1@menel.local')">mieszkaniec1</button>
+  <button onclick="quick('test@example.com')">test@example.com</button>
+  <button onclick="call('POST','/auth/logout')">wyloguj</button>
+  <span style="margin-left:auto"></span>
+  <label style="color:#ccc">ID zgłoszenia <input id="rid" type="number"></label>
+  <button class="go" onclick="smoke()">Smoke test (wszystkie GET)</button>
+  <a href="/docs/api" target="_blank" style="color:#93c5fd">/docs/api</a>
+  <a href="http://localhost:8025" target="_blank" style="color:#93c5fd">Mailpit</a>
+</header>
+
+<main>
+<div id="left">
+
+<details open><summary>Mapa i zgłoszenia publiczne</summary>
+  <div class="box">
+    <div id="map"></div>
+    <div class="hint">Kliknięcie w mapę ustawia lat/lng w formularzach „Nowe zgłoszenie” i „W pobliżu”. Kliknięcie w marker wybiera zgłoszenie.</div>
+  </div>
+  <div class="box"><h4>Lista na mapę <code>GET /reports</code></h4>
+    <div class="row"><label>bbox</label><input id="r_bbox" size="28" value="16.05,51.15,16.28,51.26">
+      <label>od</label><input id="r_from" type="date"><label>do</label><input id="r_to" type="date"></div>
+    <div class="row"><label>kategorie</label><select id="r_cat" multiple size="3" class="cats"></select>
+      <label>statusy</label><select id="r_status" multiple size="5">
+        <option>submitted</option><option>accepted</option><option>assigned</option><option>in_progress</option><option>resolved</option></select>
+      <button class="go" onclick="loadMarkers()">Pobierz</button></div>
+    <div id="markersTable"></div>
+  </div>
+  <div class="box"><h4>Szczegóły <code>GET /reports/{id}</code> · komentarze <code>GET /reports/{id}/comments</code></h4>
+    <div class="row"><button class="go" onclick="showReport()">Szczegóły</button><button onclick="call('GET','/reports/'+rid()+'/comments')">Komentarze</button></div>
+    <div id="reportView"></div>
+  </div>
+  <div class="box"><h4>W pobliżu <code>GET /reports/nearby</code></h4>
+    <div class="row"><label>lat</label><input id="n_lat" size="10" value="51.2070"><label>lng</label><input id="n_lng" size="10" value="16.1550">
+      <label>kategoria</label><select id="n_cat" class="cats"></select><label>promień</label><input id="n_radius" size="5" value="100">
+      <button class="go" onclick="call('GET','/reports/nearby',{query:{lat:v('n_lat'),lng:v('n_lng'),category_id:v('n_cat'),radius:v('n_radius')}})">Szukaj</button></div>
+  </div>
+  <div class="box"><h4>Inne publiczne</h4>
+    <div class="row"><button onclick="call('GET','/health')">GET /health</button><button onclick="loadCategories()">GET /categories</button>
+      <label>od</label><input id="st_from" type="date"><label>do</label><input id="st_to" type="date">
+      <button onclick="call('GET','/stats',{query:{from:v('st_from'),to:v('st_to')}})">GET /stats</button></div>
+  </div>
+</details>
+
+<details open><summary>Konto (auth)</summary>
+  <div class="box"><h4>Logowanie <code>POST /auth/login</code></h4>
+    <div class="row"><input id="l_email" placeholder="email" value="mieszkaniec@menel.local"><input id="l_pass" placeholder="hasło" value="password">
+      <label><input id="l_remember" type="checkbox"> remember</label>
+      <button class="go" onclick="login(v('l_email'),v('l_pass'),$('l_remember').checked)">Zaloguj</button>
+      <button onclick="call('GET','/auth/me').then(refreshWho)">GET /auth/me</button></div>
+  </div>
+  <div class="box"><h4>Rejestracja <code>POST /auth/register</code></h4>
+    <div class="row"><input id="g_name" placeholder="imię"><input id="g_email" placeholder="email"><input id="g_pass" placeholder="hasło"><input id="g_pass2" placeholder="powtórz hasło">
+      <button class="go" onclick="call('POST','/auth/register',{body:{name:v('g_name'),email:v('g_email'),password:v('g_pass'),password_confirmation:v('g_pass2')}}).then(refreshWho)">Zarejestruj</button></div>
+  </div>
+  <div class="box"><h4>Reset hasła <code>POST /auth/forgot-password</code>, <code>/auth/reset-password</code></h4>
+    <div class="row"><input id="f_email" placeholder="email"><button onclick="call('POST','/auth/forgot-password',{body:{email:v('f_email')}})">Wyślij link</button>
+      <span class="hint">token znajdziesz w mailu w Mailpicie</span></div>
+    <div class="row"><input id="rp_token" placeholder="token" size="30"><input id="rp_email" placeholder="email"><input id="rp_pass" placeholder="nowe hasło"><input id="rp_pass2" placeholder="powtórz">
+      <button onclick="call('POST','/auth/reset-password',{body:{token:v('rp_token'),email:v('rp_email'),password:v('rp_pass'),password_confirmation:v('rp_pass2')}})">Ustaw hasło</button></div>
+  </div>
+  <div class="box"><h4>Google <code>GET /auth/google/redirect</code></h4>
+    <a href="/api/v1/auth/google/redirect">Zaloguj przez Google</a> <span class="hint">(wymaga GOOGLE_CLIENT_ID/SECRET w .env)</span>
+  </div>
+</details>
+
+<details open><summary>Mieszkaniec</summary>
+  <div class="box"><h4>Nowe zgłoszenie <code>POST /reports</code></h4>
+    <div class="row"><label>kategoria</label><select id="c_cat" class="cats"></select><label>lat</label><input id="c_lat" size="10" value="51.2070"><label>lng</label><input id="c_lng" size="10" value="16.1550"></div>
+    <textarea id="c_desc" rows="2" placeholder="opis (10–1000 znaków)">Dziura w jezdni przy przejściu dla pieszych.</textarea>
+    <div class="row"><label>zdjęcia (max 3)</label><input id="c_photos" type="file" multiple accept="image/*">
+      <button class="go" onclick="createReport()">Wyślij</button></div>
+  </div>
+  <div class="box"><h4>Akcje na wybranym zgłoszeniu (ID w nagłówku)</h4>
+    <div class="row">
+      <button onclick="call('POST','/reports/'+rid()+'/upvote')">+1 upvote</button>
+      <button onclick="call('DELETE','/reports/'+rid()+'/upvote')">cofnij upvote</button>
+      <button onclick="call('POST','/reports/'+rid()+'/follow')">obserwuj</button>
+      <button onclick="call('DELETE','/reports/'+rid()+'/follow')">przestań obserwować</button></div>
+  </div>
+  <div class="box"><h4>Moje dane</h4>
+    <div class="row"><button onclick="call('GET','/me/reports').then(r=>table('myTable',r,['id','status','category.name','description','upvotes_count','created_at']))">GET /me/reports</button>
+      <button onclick="call('GET','/me/notifications')">GET /me/notifications</button>
+      <input id="nr_ids" placeholder="ID powiadomień po przecinku (puste = wszystkie)" size="40">
+      <button onclick="markRead()">POST /me/notifications/read</button></div>
+    <div id="myTable"></div>
+  </div>
+</details>
+
+<details open><summary>Urzędnik (staff)</summary>
+  <div class="box"><h4>Lista <code>GET /staff/reports</code></h4>
+    <div class="row"><label>statusy</label><select id="s_status" multiple size="6">
+        <option>submitted</option><option>accepted</option><option>assigned</option><option>in_progress</option><option>resolved</option><option>rejected</option></select>
+      <label>kategorie</label><select id="s_cat" multiple size="4" class="cats"></select></div>
+    <div class="row"><label>od</label><input id="s_from" type="date"><label>do</label><input id="s_to" type="date">
+      <label><input id="s_me" type="checkbox"> przypisane do mnie</label>
+      <label>sort</label><select id="s_sort"><option></option><option>created_at</option><option>-created_at</option><option>upvotes_count</option><option>-upvotes_count</option></select>
+      <label>strona</label><input id="s_page" size="3" value="1">
+      <button class="go" onclick="staffList()">Pobierz</button></div>
+    <div id="staffTable"></div>
+  </div>
+  <div class="box"><h4>Zmiana statusu <code>PATCH /staff/reports/{id}/status</code></h4>
+    <div class="row"><select id="cs_status"><option>accepted</option><option>rejected</option><option>in_progress</option><option>assigned</option><option>resolved</option><option>submitted</option></select>
+      <input id="cs_reason" placeholder="powód (tylko dla rejected)" size="30">
+      <button class="go" onclick="changeStatus()">Zmień</button></div>
+    <div class="hint">Dozwolone: submitted→accepted/rejected, accepted→rejected, assigned→in_progress. Pozostałe powinny dać 422.</div>
+  </div>
+  <div class="box"><h4>Przypisanie <code>POST /staff/reports/{id}/assign</code> · <code>GET /staff/users</code></h4>
+    <div class="row"><button onclick="loadStaffUsers()">Pobierz pracowników</button><select id="as_user"></select>
+      <button class="go" onclick="call('POST','/staff/reports/'+rid()+'/assign',{body:{assigned_to_id:Number(v('as_user'))}})">Przypisz</button></div>
+  </div>
+  <div class="box"><h4>Rozwiązanie ze zdjęciem <code>POST /staff/reports/{id}/resolve</code></h4>
+    <div class="row"><input id="rs_photo" type="file" accept="image/*"><input id="rs_comment" placeholder="komentarz (opcjonalny)" size="30">
+      <button class="go" onclick="resolveReport()">Rozwiąż</button></div>
+  </div>
+  <div class="box"><h4>Komentarz urzędu <code>POST /reports/{id}/comments</code></h4>
+    <div class="row"><input id="cm_body" placeholder="treść" size="50"><button class="go" onclick="call('POST','/reports/'+rid()+'/comments',{body:{body:v('cm_body')}})">Dodaj</button></div>
+  </div>
+</details>
+
+<details open><summary>Administrator</summary>
+  <div class="box"><h4>Użytkownicy <code>GET /admin/users</code> · <code>PATCH /admin/users/{id}</code></h4>
+    <div class="row"><input id="au_search" placeholder="szukaj"><select id="au_role"><option></option><option>resident</option><option>officer</option><option>admin</option></select>
+      <label>strona</label><input id="au_page" size="3" value="1">
+      <button class="go" onclick="adminUsers()">Pobierz</button></div>
+    <div class="row"><label>ID</label><input id="uu_id" size="5"><select id="uu_role"><option value="">(rola bez zmian)</option><option>resident</option><option>officer</option><option>admin</option></select>
+      <select id="uu_active"><option value="">(aktywność bez zmian)</option><option value="1">aktywny</option><option value="0">nieaktywny</option></select>
+      <button class="go" onclick="updateUser()">Zapisz</button></div>
+    <div id="usersTable"></div>
+  </div>
+  <div class="box"><h4>Kategorie <code>GET|POST /admin/categories</code> · <code>PATCH /admin/categories/{id}</code></h4>
+    <div class="row"><button onclick="call('GET','/admin/categories').then(r=>table('catTable',r,['id','name','slug','icon','is_active'],'cat'))">Pobierz</button></div>
+    <div class="row"><label>ID (pusty = nowa)</label><input id="ac_id" size="4"><input id="ac_name" placeholder="nazwa"><input id="ac_slug" placeholder="slug-kebab"><input id="ac_icon" placeholder="ikona" size="10">
+      <select id="ac_active"><option value="">(bez zmian)</option><option value="1">aktywna</option><option value="0">nieaktywna</option></select>
+      <button class="go" onclick="saveCategory()">Zapisz</button></div>
+    <div class="hint">Przy edycji wysyłane są tylko wypełnione pola.</div>
+    <div id="catTable"></div>
+  </div>
+  <div class="box"><h4>Audit log <code>GET /admin/audit-logs</code></h4>
+    <div class="row"><select id="al_action" multiple size="4">
+        <option>report.status_changed</option><option>report.assigned</option><option>report.unassigned</option><option>user.role_changed</option>
+        <option>user.activation_changed</option><option>category.created</option><option>category.updated</option></select>
+      <input id="al_actor" placeholder="actor_id" size="6"><input id="al_from" type="date"><input id="al_to" type="date"><input id="al_page" size="3" value="1">
+      <button class="go" onclick="call('GET','/admin/audit-logs',{query:{action:sel('al_action'),actor_id:v('al_actor'),from:v('al_from'),to:v('al_to'),page:v('al_page')}})">Pobierz</button></div>
+  </div>
+  <div class="box"><h4>Heatmapa <code>GET /admin/stats/heatmap</code></h4>
+    <div class="row"><select id="hm_cat" class="cats"><option value=""></option></select><input id="hm_from" type="date"><input id="hm_to" type="date">
+      <button class="go" onclick="heatmap()">Pobierz i pokaż na mapie</button></div>
+  </div>
+</details>
+
+<details open><summary>Wyniki smoke testu</summary>
+  <div class="box"><div class="hint">Wywołuje wszystkie endpointy GET z bieżącą rolą. Zielone = 2xx, szare = 401/403 oczekiwane dla tej roli, czerwone = coś nie działa.</div>
+    <div id="smokeTable"></div></div>
+</details>
+
+</div>
+
+<div id="right">
+  <div id="respHead">Odpowiedź pojawi się tutaj</div>
+  <pre id="resp"></pre>
+  <div id="history"></div>
+</div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API = '/api/v1';
+const $ = id => document.getElementById(id);
+const v = id => $(id).value.trim();
+const sel = id => [...$(id).selectedOptions].map(o => o.value).filter(Boolean);
+const rid = () => v('rid') || alert('Najpierw wybierz ID zgłoszenia (pole w nagłówku albo kliknij ID w tabeli).') || '0';
+let me = null, history = [];
+
+function xsrf() {
+  const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+function qs(query) {
+  const p = new URLSearchParams();
+  for (const [k, val] of Object.entries(query || {})) {
+    if (Array.isArray(val)) val.forEach(x => p.append(k + '[]', x));
+    else if (val !== '' && val !== null && val !== undefined) p.append(k, val);
+  }
+  const s = p.toString();
+  return s ? '?' + s : '';
+}
+
+async function call(method, path, { query, body, form, quiet } = {}) {
+  if (method !== 'GET' && !xsrf()) await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
+  const url = API + path + qs(query);
+  const headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+  if (xsrf()) headers['X-XSRF-TOKEN'] = xsrf();
+  let payload;
+  if (form) payload = form;
+  else if (body) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+  const t0 = performance.now();
+  let status, data;
+  try {
+    const res = await fetch(url, { method, headers, body: payload, credentials: 'same-origin' });
+    status = res.status;
+    const text = await res.text();
+    try { data = text ? JSON.parse(text) : null; } catch { data = text.slice(0, 3000); }
+  } catch (e) { status = 'ERR'; data = String(e); }
+  const ms = Math.round(performance.now() - t0);
+  const entry = { method, url, status, ms, data, body };
+  if (!quiet) show(entry);
+  history.unshift(entry); renderHistory();
+  return { status, data, ok: typeof status === 'number' && status < 300 };
+}
+
+function cls(status) { return typeof status === 'number' ? 's' + String(status)[0] : 'serr'; }
+
+function show(e) {
+  $('respHead').innerHTML = `<span class="${cls(e.status)}">${e.status}</span> ${e.method} ${e.url} <span class="hint">(${e.ms} ms)</span>`;
+  $('resp').textContent = (e.body ? '// wysłane:\n' + JSON.stringify(e.body, null, 2) + '\n\n// odpowiedź:\n' : '') +
+    (typeof e.data === 'string' ? e.data : JSON.stringify(e.data, null, 2));
+}
+
+function renderHistory() {
+  history = history.slice(0, 50);
+  $('history').innerHTML = history.map((e, i) =>
+    `<div data-i="${i}"><span class="${cls(e.status)}">${e.status}</span> ${e.method} ${e.url}</div>`).join('');
+  $('history').querySelectorAll('div').forEach(d => d.onclick = () => show(history[d.dataset.i]));
+}
+
+const get = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Renders list responses as a table; clicking the ID picks the report (or user/category).
+function table(target, r, cols, pick = 'report') {
+  const rows = r.data && Array.isArray(r.data.data) ? r.data.data : [];
+  if (!r.ok) { $(target).innerHTML = ''; return r; }
+  const meta = r.data.meta ? `<div class="hint">strona ${r.data.meta.current_page}/${r.data.meta.last_page}, razem ${r.data.meta.total}</div>` : `<div class="hint">${rows.length} rekordów</div>`;
+  $(target).innerHTML = meta + '<table><tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>' +
+    rows.map(row => '<tr>' + cols.map(c => c === 'id'
+      ? `<td><a class="pick" data-pick="${pick}" data-id="${row.id}">${row.id}</a></td>`
+      : `<td>${esc(typeof get(row, c) === 'object' ? JSON.stringify(get(row, c)) : get(row, c))}</td>`).join('') + '</tr>').join('') + '</table>';
+  $(target).querySelectorAll('a.pick').forEach(a => a.onclick = () => {
+    if (a.dataset.pick === 'report') { $('rid').value = a.dataset.id; showReport(); }
+    if (a.dataset.pick === 'user') { $('uu_id').value = a.dataset.id; }
+    if (a.dataset.pick === 'cat') { $('ac_id').value = a.dataset.id; }
+  });
+  return r;
+}
+
+async function refreshWho() {
+  const r = await call('GET', '/auth/me', { quiet: true });
+  me = r.ok ? r.data.data : null;
+  $('who').textContent = me ? `${me.name} <${me.email}> · ${me.role}` : 'gość';
+}
+
+async function login(email, password, remember = false) {
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
+  await call('POST', '/auth/login', { body: { email, password, remember } });
+  await refreshWho();
+}
+function quick(email) { login(email, v('qpass')); }
+
+async function loadCategories() {
+  const r = await call('GET', '/categories');
+  if (!r.ok) return;
+  document.querySelectorAll('select.cats').forEach(s => {
+    const keepEmpty = s.id === 'hm_cat';
+    s.innerHTML = (keepEmpty ? '<option value=""></option>' : '') +
+      r.data.data.map(c => `<option value="${c.id}">${c.id} – ${esc(c.name)}</option>`).join('');
+  });
+}
+
+// ---- map ----
+let map, markers, heat;
+if (window.L) {
+  map = L.map('map').setView([51.207, 16.155], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+  markers = L.layerGroup().addTo(map); heat = L.layerGroup().addTo(map);
+  map.on('click', e => {
+    const lat = e.latlng.lat.toFixed(7), lng = e.latlng.lng.toFixed(7);
+    $('c_lat').value = $('n_lat').value = lat; $('c_lng').value = $('n_lng').value = lng;
+  });
+} else { $('map').innerHTML = '<div class="hint" style="padding:10px">Leaflet nie załadował się (brak internetu?) – reszta panelu działa.</div>'; }
+
+async function loadMarkers() {
+  const r = await call('GET', '/reports', { query: { bbox: v('r_bbox'), category: sel('r_cat'), status: sel('r_status'), from: v('r_from'), to: v('r_to') } });
+  table('markersTable', r, ['id', 'status', 'category.slug', 'upvotes_count', 'lat', 'lng']);
+  if (!map || !r.ok) return;
+  markers.clearLayers();
+  r.data.data.forEach(m => L.circleMarker([m.lat, m.lng], { radius: 7, color: statusColor(m.status) })
+    .bindTooltip(`#${m.id} ${m.status}`).on('click', () => { $('rid').value = m.id; showReport(); }).addTo(markers));
+}
+function statusColor(s) { return { submitted: '#2563eb', accepted: '#7c3aed', assigned: '#d97706', in_progress: '#ea580c', resolved: '#16a34a' }[s] || '#555'; }
+
+async function showReport() {
+  const r = await call('GET', '/reports/' + rid());
+  if (!r.ok) { $('reportView').innerHTML = ''; return; }
+  const d = r.data.data;
+  const urls = JSON.stringify(d).match(/https?:[^"]+\.(jpe?g|png|webp)/gi) || [];
+  $('reportView').innerHTML = `<div><b>#${d.id}</b> ${esc(d.status)} ${esc(d.status_label || '')} – ${esc(d.description)}</div>` +
+    `<div class="thumbs">${urls.map(u => `<a href="${esc(u)}" target="_blank"><img src="${esc(u)}" alt="zdjęcie (nie załadowało się?)"></a>`).join('')}</div>`;
+  if (map && d.lat) map.setView([d.lat, d.lng], 16);
+}
+
+function createReport() {
+  const f = new FormData();
+  f.append('category_id', v('c_cat')); f.append('lat', v('c_lat')); f.append('lng', v('c_lng')); f.append('description', $('c_desc').value);
+  [...$('c_photos').files].forEach(p => f.append('photos[]', p));
+  call('POST', '/reports', { form: f }).then(r => { if (r.ok) $('rid').value = r.data.data.id; });
+}
+
+function markRead() {
+  const ids = v('nr_ids').split(',').map(s => s.trim()).filter(Boolean);
+  call('POST', '/me/notifications/read', { body: ids.length ? { ids } : {} });
+}
+
+function staffList() {
+  call('GET', '/staff/reports', { query: { status: sel('s_status'), category: sel('s_cat'), from: v('s_from'), to: v('s_to'),
+    assigned_to: $('s_me').checked ? 'me' : '', sort: v('s_sort'), page: v('s_page') } })
+    .then(r => table('staffTable', r, ['id', 'status', 'category.name', 'description', 'author.name', 'author.email', 'assignee.name', 'upvotes_count', 'created_at']));
+}
+
+function changeStatus() {
+  const body = { status: v('cs_status') };
+  if (v('cs_reason')) body.reason = v('cs_reason');
+  call('PATCH', '/staff/reports/' + rid() + '/status', { body });
+}
+
+async function loadStaffUsers() {
+  const r = await call('GET', '/staff/users');
+  if (r.ok) $('as_user').innerHTML = r.data.data.map(u => `<option value="${u.id}">${u.id} – ${esc(u.name)}${u.role ? ' (' + u.role + ')' : ''}</option>`).join('');
+}
+
+function resolveReport() {
+  const f = new FormData();
+  if ($('rs_photo').files[0]) f.append('photo', $('rs_photo').files[0]);
+  if (v('rs_comment')) f.append('comment', v('rs_comment'));
+  call('POST', '/staff/reports/' + rid() + '/resolve', { form: f });
+}
+
+function adminUsers() {
+  call('GET', '/admin/users', { query: { search: v('au_search'), role: v('au_role'), page: v('au_page') } })
+    .then(r => table('usersTable', r, ['id', 'name', 'email', 'role', 'is_active', 'created_at'], 'user'));
+}
+
+function updateUser() {
+  const body = {};
+  if (v('uu_role')) body.role = v('uu_role');
+  if (v('uu_active') !== '') body.is_active = v('uu_active') === '1';
+  call('PATCH', '/admin/users/' + v('uu_id'), { body });
+}
+
+function saveCategory() {
+  const body = {};
+  if (v('ac_name')) body.name = v('ac_name');
+  if (v('ac_slug')) body.slug = v('ac_slug');
+  if (v('ac_icon')) body.icon = v('ac_icon');
+  if (v('ac_active') !== '') body.is_active = v('ac_active') === '1';
+  const id = v('ac_id');
+  call(id ? 'PATCH' : 'POST', '/admin/categories' + (id ? '/' + id : ''), { body }).then(loadCategories);
+}
+
+async function heatmap() {
+  const r = await call('GET', '/admin/stats/heatmap', { query: { category_id: v('hm_cat'), from: v('hm_from'), to: v('hm_to') } });
+  if (!map || !r.ok) return;
+  heat.clearLayers();
+  (r.data.data || []).forEach(p => L.circle([p.lat, p.lng], { radius: 40, stroke: false, fillColor: '#dc2626', fillOpacity: 0.25 }).addTo(heat));
+}
+
+// ---- smoke test: every GET endpoint with the current role ----
+async function smoke() {
+  await refreshWho();
+  const role = me ? me.role : 'guest';
+  const staff = role === 'officer' || role === 'admin', admin = role === 'admin';
+  const markers = await call('GET', '/reports', { query: { bbox: '16.05,51.15,16.28,51.26', status: ['submitted', 'accepted', 'assigned', 'in_progress', 'resolved'] }, quiet: true });
+  const id = v('rid') || (markers.ok && markers.data.data[0] ? markers.data.data[0].id : 1);
+  const cats = await call('GET', '/categories', { quiet: true });
+  const catId = cats.ok && cats.data.data[0] ? cats.data.data[0].id : 1;
+  const today = new Date().toISOString().slice(0, 10);
+  const checks = [
+    ['/health', {}, true], ['/categories', {}, true], ['/stats', { from: '2020-01-01', to: today }, true],
+    ['/reports', { bbox: '16.05,51.15,16.28,51.26' }, true], ['/reports/' + id, {}, true], ['/reports/' + id + '/comments', {}, true],
+    ['/reports/nearby', { lat: 51.207, lng: 16.155, category_id: catId, radius: 500 }, true],
+    ['/auth/me', {}, !!me], ['/me/reports', {}, !!me], ['/me/notifications', {}, !!me],
+    ['/staff/reports', {}, staff], ['/staff/users', {}, staff],
+    ['/admin/users', {}, admin], ['/admin/categories', {}, admin], ['/admin/audit-logs', {}, admin], ['/admin/stats/heatmap', {}, admin],
+  ];
+  let html = `<div class="hint">rola: <b>${role}</b>, zgłoszenie #${id}</div><table><tr><th>endpoint</th><th>status</th><th>wynik</th><th>ms</th></tr>`;
+  for (const [path, query, allowed] of checks) {
+    const t0 = performance.now();
+    const r = await call('GET', path, { query, quiet: true });
+    const ms = Math.round(performance.now() - t0);
+    const expectedDeny = !allowed && (r.status === 401 || r.status === 403);
+    const c = r.ok && allowed ? 'ok' : expectedDeny ? 'exp' : 'bad';
+    const txt = c === 'ok' ? 'działa' : c === 'exp' ? 'brak dostępu (oczekiwane)' : 'BŁĄD' + (r.data && r.data.message ? ': ' + esc(r.data.message) : '');
+    html += `<tr class="${c}"><td>GET ${path}${esc(qs(query))}</td><td>${r.status}</td><td>${txt}</td><td>${ms}</td></tr>`;
+  }
+  $('smokeTable').innerHTML = html + '</table>';
+  $('smokeTable').closest('details').open = true;
+  $('smokeTable').scrollIntoView({ behavior: 'smooth' });
+}
+
+refreshWho(); loadCategories();
+</script>
+</body>
+</html>
