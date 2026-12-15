@@ -13,9 +13,7 @@ return new class extends Migration
             $table->foreignId('author_id')->constrained('users');
             $table->foreignId('category_id')->constrained();
             $table->string('description', 1000);
-            // NOT NULL is required for a SPATIAL INDEX in MySQL; SRID 4326 = WGS 84 (lat/lng).
             $table->geometry('location', subtype: 'point', srid: 4326);
-            // Values hard-coded (not read from App\Enums\ReportStatus) so this migration never changes.
             $table->enum('status', ['submitted', 'accepted', 'assigned', 'in_progress', 'resolved', 'rejected'])
                 ->default('submitted')
                 ->index();

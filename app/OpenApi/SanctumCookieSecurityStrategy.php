@@ -8,13 +8,6 @@ use Dedoc\Scramble\GeneratorConfig;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 
-/**
- * Documents Sanctum SPA (stateful, cookie-based) authentication in the OpenAPI spec.
- *
- * Routes protected by `auth` / `auth:*` middleware get the session-cookie security
- * scheme; all other routes are marked as public. Referenced by class name from
- * `config/scramble.php` so the config stays serializable for `config:cache`.
- */
 class SanctumCookieSecurityStrategy implements SecurityDocumentationStrategy
 {
     public function configure(SecurityDocumentationContext $context): GeneratorConfig

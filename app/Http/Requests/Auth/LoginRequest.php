@@ -17,7 +17,6 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
-            /** Keep the user signed in after the browser session ends (sets the remember-me cookie). */
             'remember' => ['sometimes', 'boolean'],
         ];
     }
@@ -30,9 +29,6 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * The user matching the credentials, or a 422 on the `email` field.
-     * Accounts without a password (Google sign-in, B030) never match.
-     *
      * @throws ValidationException
      */
     public function credentialsUser(): User

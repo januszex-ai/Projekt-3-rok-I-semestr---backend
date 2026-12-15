@@ -7,12 +7,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 
-/**
- * Maps a Google account to a local user:
- *  1. a user already linked by `google_id`;
- *  2. otherwise a user with the same (Google-verified) e-mail, which gets linked;
- *  3. otherwise a new resident without a password.
- */
 class ResolveGoogleUser
 {
     /**
@@ -30,7 +24,6 @@ class ResolveGoogleUser
         $email = mb_strtolower(trim((string) $googleUser->getEmail()));
         $raw = method_exists($googleUser, 'getRaw') ? $googleUser->getRaw() : [];
 
-        // An unverified address could belong to someone else: never link or create an account for it.
         if ($email === '' || ($raw['email_verified'] ?? false) !== true) {
             throw new GoogleSignInException('email_unverified');
         }

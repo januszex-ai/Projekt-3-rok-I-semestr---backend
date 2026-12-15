@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * A photo stored on the `public` disk; `path` is relative to the disk root.
- *
  * @property PhotoType $type
  * @property-read string $url
  */
@@ -50,8 +48,6 @@ class ReportPhoto extends Model
     }
 
     /**
-     * Absolute public URL (APP_URL/storage/...), served thanks to `php artisan storage:link`.
-     *
      * @return Attribute<string, never>
      */
     protected function url(): Attribute

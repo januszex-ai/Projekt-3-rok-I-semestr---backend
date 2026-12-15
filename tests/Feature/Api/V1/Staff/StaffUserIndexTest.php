@@ -16,7 +16,7 @@ class StaffUserIndexTest extends TestCase
         $admin = User::factory()->admin()->create(['name' => 'Anna Kowalska']);
         User::factory()->officer()->inactive()->create(['name' => 'Celina Nieaktywna']);
         User::factory()->admin()->inactive()->create(['name' => 'Damian Nieaktywny']);
-        User::factory()->create(['name' => 'Adam Mieszkaniec']); // resident
+        User::factory()->create(['name' => 'Adam Mieszkaniec']);
 
         $this->actingAs($officer)
             ->getJson('/api/v1/staff/users')

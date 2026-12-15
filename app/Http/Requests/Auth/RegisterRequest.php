@@ -14,9 +14,7 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            /** Stored lower-case; must not belong to an existing account. */
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            /** At least 8 characters; repeat it in `password_confirmation`. */
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ];
     }

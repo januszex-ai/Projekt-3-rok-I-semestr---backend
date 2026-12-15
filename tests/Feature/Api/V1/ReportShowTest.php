@@ -91,7 +91,6 @@ class ReportShowTest extends TestCase
         $author = User::factory()->create();
         $report = Report::factory()->for($author, 'author')->withStatus(ReportStatus::Rejected)->create();
 
-        // Even the author: their own reports (incl. rejected) are listed by /me/reports (B063).
         $this->actingAs($author)->getJson("/api/v1/reports/{$report->id}")->assertNotFound();
     }
 
@@ -170,10 +169,9 @@ class ReportShowTest extends TestCase
     public function test_history_is_ordered_by_date_not_by_insertion_and_by_id_within_the_same_second(): void
     {
         $report = Report::factory()->withStatus(ReportStatus::InProgress)->create();
-        // Inserted out of chronological order on purpose.
         $this->historyRow($report, ReportStatus::Assigned, '2026-12-03 09:00:00');
         $this->historyRow($report, ReportStatus::Submitted, '2026-12-01 09:00:00');
-        $this->historyRow($report, ReportStatus::Accepted, '2026-12-03 09:00:00'); // same second as "assigned", but inserted later
+        $this->historyRow($report, ReportStatus::Accepted, '2026-12-03 09:00:00');
         $this->historyRow($report, ReportStatus::InProgress, '2026-12-04 09:00:00');
 
         $this->getJson("/api/v1/reports/{$report->id}")

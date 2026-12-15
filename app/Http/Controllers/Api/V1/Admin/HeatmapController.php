@@ -28,7 +28,6 @@ class HeatmapController extends Controller
         $from = $request->fromDate();
         $to = $request->toDate();
 
-        // One extra row tells whether the cap cut anything off, without a separate COUNT query.
         $reports = Report::query()
             ->select(['id', 'location', 'created_at'])
             ->where('status', '!=', ReportStatus::Rejected)

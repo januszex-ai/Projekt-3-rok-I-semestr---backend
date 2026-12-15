@@ -66,8 +66,6 @@ class StaffAlertMailTest extends TestCase
             ->postJson("/api/v1/staff/reports/{$report->id}/assign", ['assigned_to_id' => $assignee->id]);
     }
 
-    // --- New report → city office mailbox ----------------------------------------------------
-
     public function test_new_report_alerts_the_municipal_mailbox(): void
     {
         $id = $this->submit()->assertCreated()->json('data.id');
@@ -109,8 +107,6 @@ class StaffAlertMailTest extends TestCase
         Event::assertDispatched(ReportSubmitted::class, fn (ReportSubmitted $event): bool => $event->report->id === $id);
         Event::assertListening(ReportSubmitted::class, SendNewReportAlert::class);
     }
-
-    // --- Assignment → assignee ---------------------------------------------------------------
 
     public function test_assignment_e_mails_the_assignee(): void
     {
@@ -167,8 +163,6 @@ class StaffAlertMailTest extends TestCase
 
         Event::assertListening(ReportAssigned::class, SendReportAssignedMail::class);
     }
-
-    // --- Mail content ------------------------------------------------------------------------
 
     public function test_both_mails_are_queued(): void
     {

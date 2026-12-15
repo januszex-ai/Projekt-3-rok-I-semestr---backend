@@ -9,8 +9,6 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Creates only the database row; the file itself is not written to the disk.
- *
  * @extends Factory<ReportPhoto>
  */
 class ReportPhotoFactory extends Factory

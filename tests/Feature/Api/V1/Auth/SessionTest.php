@@ -4,9 +4,6 @@ namespace Tests\Feature\Api\V1\Auth;
 
 use App\Models\User;
 
-/**
- * GET /auth/me and POST /auth/logout, plus the SPA cookie/CORS setup.
- */
 class SessionTest extends AuthTestCase
 {
     public function test_me_returns_the_signed_in_user(): void

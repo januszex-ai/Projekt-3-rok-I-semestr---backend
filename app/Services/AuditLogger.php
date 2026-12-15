@@ -9,11 +9,6 @@ use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
-/**
- * The single entry point for writing the audit log (CLAUDE.md section 8): every status change,
- * assignment, role/activation change and category change calls log(). Call it inside the same
- * DB transaction as the change, so the entry exists only if the change was committed.
- */
 class AuditLogger
 {
     public function __construct(

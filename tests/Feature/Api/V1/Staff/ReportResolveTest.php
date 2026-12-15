@@ -39,8 +39,6 @@ class ReportResolveTest extends TestCase
     }
 
     /**
-     * Multipart request, as sent by the SPA.
-     *
      * @param  array<string, mixed>  $data
      * @return TestResponse<JsonResponse>
      */
@@ -88,7 +86,7 @@ class ReportResolveTest extends TestCase
         $this->assertSame($this->officer->id, $photo->uploaded_by);
         $this->assertMatchesRegularExpression("#^reports/{$report->id}/[0-9a-f-]{36}\\.jpg$#", $photo->path);
         Storage::disk('public')->assertExists($photo->path);
-        $this->assertSame('image/jpeg', Storage::disk('public')->mimeType($photo->path)); // re-encoded like B033
+        $this->assertSame('image/jpeg', Storage::disk('public')->mimeType($photo->path));
 
         $comment = ReportComment::query()->sole();
         $this->assertSame($report->id, $comment->report_id);

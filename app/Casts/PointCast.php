@@ -8,12 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
 /**
- * Maps a MySQL `POINT SRID 4326` column to a Point value object.
- *
- * MySQL's internal geometry format is: SRID (uint32 LE) + WKB. For SRID 4326 the
- * stored WKB point is X = longitude, Y = latitude (unlike ST_AsBinary(), which uses
- * the SRS lat-long order). Encoding/decoding it here avoids raw SQL in model code.
- *
  * @implements CastsAttributes<Point, mixed>
  */
 class PointCast implements CastsAttributes
@@ -24,7 +18,6 @@ class PointCast implements CastsAttributes
 
     private const WKB_POINT = 1;
 
-    /** SRID (4) + byte order (1) + type (4) + X (8) + Y (8). */
     private const LENGTH = 25;
 
     /**

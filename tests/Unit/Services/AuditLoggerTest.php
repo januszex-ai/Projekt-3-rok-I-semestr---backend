@@ -50,7 +50,7 @@ class AuditLoggerTest extends TestCase
 
         $stored = AuditLog::query()->sole();
         $this->assertSame(AuditAction::ReportStatusChanged, $stored->action);
-        $this->assertSame(['status' => 'submitted'], $stored->old_values); // enums stored as their value
+        $this->assertSame(['status' => 'submitted'], $stored->old_values);
         $this->assertSame(['status' => 'accepted'], $stored->new_values);
         $this->assertTrue($stored->actor->is($officer));
         $this->assertTrue($stored->subject->is($report));

@@ -116,7 +116,6 @@ class ReportCommentTest extends TestCase
             ->assertHeader('Content-Type', 'application/json')
             ->assertJsonPath('data.body', $body);
 
-        // Stored verbatim (not stripped, not entity-encoded) and returned as a JSON string, never as markup.
         $this->assertSame($body, ReportComment::query()->sole()->body);
         $this->getJson($this->url(Report::query()->sole()))->assertJsonPath('data.0.body', $body);
     }
@@ -129,7 +128,7 @@ class ReportCommentTest extends TestCase
             ->create(['created_at' => Carbon::parse('2026-12-02 09:00:00', 'UTC')]);
         $first = ReportComment::factory()->for($report)->for($officer, 'author')
             ->create(['created_at' => Carbon::parse('2026-12-01 09:00:00', 'UTC')]);
-        ReportComment::factory()->create(); // another report's comment
+        ReportComment::factory()->create();
 
         $response = $this->getJson($this->url($report))->assertOk();
 

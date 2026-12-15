@@ -7,11 +7,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Blocks deactivated accounts (403) on routes for any signed-in user (alias `active`).
- * Use after `auth:sanctum`; guests pass through so `auth` can answer 401.
- * Role-restricted routes do not need it: `role:...` already checks `is_active`.
- */
 class EnsureUserIsActive
 {
     /**

@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Light map marker. Never exposes the author or the description.
- *
  * @mixin Report
  */
 class ReportMarkerResource extends JsonResource
@@ -28,7 +26,6 @@ class ReportMarkerResource extends JsonResource
                 'icon' => $this->category->icon,
             ],
             'status' => $this->status,
-            /** Number of users who upvoted the report. */
             'upvotes_count' => (int) $this->upvotes_count,
         ];
     }

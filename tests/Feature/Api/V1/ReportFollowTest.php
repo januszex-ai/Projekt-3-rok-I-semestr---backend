@@ -182,7 +182,6 @@ class ReportFollowTest extends TestCase
             app(SubmitReport::class)->handle($author, $category->id, new Point(51.2, 16.16), 'Opis zgłoszenia testowego.');
             $this->fail('Expected the history write to fail.');
         } catch (RuntimeException) {
-            // expected
         }
 
         $this->assertDatabaseCount('reports', 0);

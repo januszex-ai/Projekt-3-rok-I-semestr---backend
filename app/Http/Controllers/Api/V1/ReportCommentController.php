@@ -25,7 +25,6 @@ class ReportCommentController extends Controller
      */
     public function index(Request $request, Report $report): AnonymousResourceCollection
     {
-        // Public route: statefulApi() starts the SPA session, so staff are recognised here too.
         /** @var User|null $viewer */
         $viewer = $request->user();
         Gate::forUser($viewer)->authorize('viewAny', [ReportComment::class, $report]);

@@ -47,7 +47,6 @@ class DemoDataSeederTest extends TestCase
             $this->assertNotEmpty($report->description);
         }
 
-        // Most reports are open, so the default map (without resolved) is filled.
         $this->assertGreaterThanOrEqual(15, $reports->where('status', '!=', ReportStatus::Resolved)->count());
     }
 

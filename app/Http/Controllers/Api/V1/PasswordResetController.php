@@ -29,8 +29,6 @@ class PasswordResetController extends Controller
      */
     public function forgot(ForgotPasswordRequest $request): Response
     {
-        // `is_active` is part of the lookup: deactivated accounts never get a link. The broker's status
-        // (sent, unknown user, throttled) is deliberately ignored to keep the response neutral.
         Password::broker()->sendResetLink([
             'email' => $request->string('email')->toString(),
             'is_active' => true,
@@ -58,7 +56,6 @@ class PasswordResetController extends Controller
                 'password_confirmation' => $request->string('password_confirmation')->toString(),
             ],
             function (User $user, string $password): void {
-                // The `hashed` cast hashes the password; a new remember token logs out "remember me" sessions.
                 $user->forceFill(['password' => $password])->setRememberToken(Str::random(60));
                 $user->save();
 
@@ -67,7 +64,6 @@ class PasswordResetController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            // Same message for an unknown e-mail and a wrong/expired token (no account enumeration).
             throw ValidationException::withMessages([
                 'token' => 'This password reset link is invalid or has expired.',
             ]);

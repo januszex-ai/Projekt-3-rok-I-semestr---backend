@@ -25,7 +25,6 @@ class AssignReportTest extends TestCase
         $officer = User::factory()->officer()->create();
         $report = Report::factory()->withStatus(ReportStatus::Accepted)->create();
 
-        // Fail on the last write of the transaction (the assignment audit entry).
         AuditLog::creating(function (AuditLog $log): void {
             if ($log->action === AuditAction::ReportAssigned) {
                 throw new RuntimeException('Simulated failure.');

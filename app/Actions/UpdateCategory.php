@@ -8,13 +8,6 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Changes a report category on behalf of an admin (B059): name, slug, icon or the active flag.
- *
- * Categories are never deleted (reports reference them through a foreign key); `is_active = false`
- * retires one instead. A change writes one `category.updated` audit entry with the old and new values
- * of the changed fields only; a request that changes nothing writes no entry.
- */
 class UpdateCategory
 {
     public function __construct(
@@ -27,7 +20,6 @@ class UpdateCategory
     public function handle(Category $category, array $data, User $actor): Category
     {
         return DB::transaction(function () use ($category, $data, $actor): Category {
-            // Re-read under a row lock: concurrent admin edits of the same category are applied one after another.
             $locked = Category::query()->lockForUpdate()->findOrFail($category->getKey());
             $locked->fill($data);
 

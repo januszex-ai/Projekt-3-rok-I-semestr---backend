@@ -17,7 +17,6 @@ class ForgotPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            /** E-mail of the account (case-insensitive). */
             'email' => ['required', 'string', 'email', 'max:255'],
         ];
     }

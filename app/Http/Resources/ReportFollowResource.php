@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Follow state of a report after POST /reports/{report}/follow.
- *
  * @mixin Report
  */
 class ReportFollowResource extends JsonResource
@@ -20,7 +18,6 @@ class ReportFollowResource extends JsonResource
     {
         return [
             'report_id' => $this->id,
-            /** Whether the signed-in user follows the report. */
             'is_following' => (bool) $this->is_following,
         ];
     }

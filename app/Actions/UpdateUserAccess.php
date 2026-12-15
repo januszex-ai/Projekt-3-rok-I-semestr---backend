@@ -12,19 +12,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/**
- * Changes a user's role and/or active flag on behalf of an admin (B058).
- *
- * - An admin cannot remove their own admin role or deactivate their own account (422), so the
- *   panel can never lock out the admin who is using it.
- * - Every actual change writes an audit entry (`user.role_changed`, `user.activation_changed`);
- *   values that do not change are ignored.
- * - Deactivation ends the user's sessions (database session rows, "remember me" token) and clears
- *   the assignee of their open reports: the status stays, `assigned_to_id` becomes null and each
- *   report gets a `report.unassigned` audit entry, so the reports return to the staff pool.
- *
- * Everything runs in one transaction.
- */
 class UpdateUserAccess
 {
     public function __construct(
@@ -50,7 +37,6 @@ class UpdateUserAccess
         }
 
         return DB::transaction(function () use ($user, $role, $isActive, $actor): User {
-            // Re-read under a row lock: concurrent admin changes of the same account are applied one after another.
             $locked = User::query()->lockForUpdate()->findOrFail($user->getKey());
 
             if ($role !== null && $role !== $locked->role) {
@@ -86,11 +72,6 @@ class UpdateUserAccess
         });
     }
 
-    /**
-     * Signs the user out everywhere: deletes their database sessions and rotates the remember token,
-     * which invalidates "remember me" cookies. (Requests from a kept session would get 403 anyway,
-     * because the `active` / `role` middleware rejects inactive accounts.)
-     */
     private function endSessions(User $user): void
     {
         $user->setRememberToken(Str::random(60));
@@ -103,10 +84,6 @@ class UpdateUserAccess
         }
     }
 
-    /**
-     * Removes the user as the assignee of every report that is still open. Resolved and rejected
-     * reports keep their assignee as history.
-     */
     private function clearOpenAssignments(User $user, User $actor): void
     {
         $reports = Report::query()

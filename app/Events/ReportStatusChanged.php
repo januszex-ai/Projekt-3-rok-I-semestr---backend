@@ -9,10 +9,6 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-/**
- * A report changed status (ChangeReportStatus). Dispatched only after the DB transaction commits,
- * so listeners (follower notifications, B050/B051) never see a rolled-back change.
- */
 class ReportStatusChanged implements ShouldDispatchAfterCommit
 {
     use Dispatchable, SerializesModels;

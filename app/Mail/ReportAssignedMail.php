@@ -9,9 +9,6 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
-/**
- * Polish e-mail to a staff member: a report was assigned to them (B053). Queued.
- */
 class ReportAssignedMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;

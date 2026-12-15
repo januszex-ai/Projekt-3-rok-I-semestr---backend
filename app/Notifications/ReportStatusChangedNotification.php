@@ -9,11 +9,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-/**
- * Tells a follower that a report they follow changed status (B050): stored for the in-app list
- * (`database`, read by B052) and sent by e-mail. Holds plain values captured when the status changed,
- * so a queued notification describes that change even if the report changes again before it is sent.
- */
 class ReportStatusChangedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
@@ -46,8 +41,6 @@ class ReportStatusChangedNotification extends Notification implements ShouldQueu
     }
 
     /**
-     * Stored in `notifications.data`.
-     *
      * @return array{report_id: int, category: string, old_status: string|null, new_status: string, status_label: string, reason: string|null, url: string}
      */
     public function toArray(User $notifiable): array

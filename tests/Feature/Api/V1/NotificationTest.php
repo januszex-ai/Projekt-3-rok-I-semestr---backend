@@ -177,7 +177,6 @@ class NotificationTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('ids.1');
 
-        // The whole request is rejected: nothing is marked.
         $this->assertNull($own->fresh()?->read_at);
         $this->assertNull($foreign->fresh()?->read_at);
     }

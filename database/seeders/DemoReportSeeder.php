@@ -8,11 +8,6 @@ use App\Models\Report;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
-/**
- * 20 random reports inside the Legnica bounding box, authored by a demo resident,
- * so the map has data during development. Only statuses shown on the public map
- * are used (never `rejected`). Realistic data with staff, assignees and history is B070.
- */
 class DemoReportSeeder extends Seeder
 {
     public const RESIDENT_EMAIL = 'mieszkaniec@menel.local';
@@ -20,8 +15,6 @@ class DemoReportSeeder extends Seeder
     public const REPORT_COUNT = 20;
 
     /**
-     * Status => number of reports (sums to REPORT_COUNT); mostly open reports.
-     *
      * @var array<string, int>
      */
     private const STATUS_DISTRIBUTION = [
@@ -33,8 +26,6 @@ class DemoReportSeeder extends Seeder
     ];
 
     /**
-     * Sample descriptions per category slug (user-facing, Polish).
-     *
      * @var array<string, list<string>>
      */
     private const DESCRIPTIONS = [
@@ -66,8 +57,6 @@ class DemoReportSeeder extends Seeder
 
     public function run(): void
     {
-        // Runnable on its own (db:seed --class=DemoReportSeeder). Checks the data rather than
-        // using callOnce(), whose static "already called" list survives database resets.
         $slugs = array_keys(self::DESCRIPTIONS);
         if (Category::query()->whereIn('slug', $slugs)->count() < count($slugs)) {
             $this->call(CategorySeeder::class);
@@ -76,7 +65,6 @@ class DemoReportSeeder extends Seeder
         $resident = User::query()->where('email', self::RESIDENT_EMAIL)->first()
             ?? User::factory()->create(['name' => 'Jan Mieszkaniec', 'email' => self::RESIDENT_EMAIL]);
 
-        // Do not duplicate demo reports when db:seed runs again without migrate:fresh.
         if ($resident->reports()->exists()) {
             return;
         }

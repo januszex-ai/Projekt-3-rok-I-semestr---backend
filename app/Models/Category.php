@@ -26,8 +26,6 @@ class Category extends Model
     }
 
     /**
-     * Categories available to residents (inactive ones are hidden everywhere public).
-     *
      * @param  Builder<Category>  $query
      */
     public function scopeActive(Builder $query): void

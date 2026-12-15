@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
 use App\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
@@ -14,8 +13,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
- * `role` and `is_active` are intentionally not fillable: only admins change them (B058).
- *
  * @property UserRole $role
  * @property bool $is_active
  */
@@ -27,8 +24,6 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Defaults for new (unsaved) models, mirroring the column defaults.
-     *
      * @var array<string, mixed>
      */
     protected $attributes = [
@@ -37,8 +32,6 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -51,9 +44,6 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Officer or admin.
-     */
     public function isStaff(): bool
     {
         return $this->role->isStaff();
@@ -70,8 +60,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Reports submitted by this user.
-     *
      * @return HasMany<Report, $this>
      */
     public function reports(): HasMany
@@ -80,8 +68,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Reports assigned to this user (staff).
-     *
      * @return HasMany<Report, $this>
      */
     public function assignedReports(): HasMany
@@ -90,8 +76,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Polish, queued e-mail with a link to the SPA reset form (B031).
-     *
      * @param  string  $token
      */
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void

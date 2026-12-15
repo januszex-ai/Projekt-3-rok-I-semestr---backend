@@ -86,7 +86,6 @@ class AuditLogIndexTest extends TestCase
 
     public function test_entries_written_by_the_app_are_listed(): void
     {
-        // A real admin change, written through AuditLogger (B059), shows up with its subject.
         $category = Category::factory()->create(['name' => 'Drogi']);
         $this->actingAs($this->admin)->patchJson("/api/v1/admin/categories/{$category->id}", ['name' => 'Drogi gminne'])->assertOk();
 

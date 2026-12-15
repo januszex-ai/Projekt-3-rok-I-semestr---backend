@@ -42,8 +42,6 @@ class AdminCategoryTest extends TestCase
         return $category === null ? '/api/v1/admin/categories' : "/api/v1/admin/categories/{$category->id}";
     }
 
-    // --- GET ---------------------------------------------------------------------------------
-
     public function test_admin_lists_active_and_inactive_categories_with_report_counts(): void
     {
         $roads = Category::factory()->create(['name' => 'Drogi', 'slug' => 'drogi', 'icon' => 'road']);
@@ -70,8 +68,6 @@ class AdminCategoryTest extends TestCase
             ->assertJsonStructure(['data', 'links', 'meta' => ['current_page', 'last_page', 'total']]);
     }
 
-    // --- POST --------------------------------------------------------------------------------
-
     public function test_admin_can_create_a_category(): void
     {
         $response = $this->actingAs($this->admin)
@@ -92,7 +88,6 @@ class AdminCategoryTest extends TestCase
         $this->assertSame($id, $entry->subject_id);
         $this->assertSame($this->admin->id, $entry->actor_id);
         $this->assertNull($entry->old_values);
-        // MySQL stores JSON objects with sorted keys, so compare key-order-independently (types stay strict).
         $this->assertSameValues(['name' => 'Zieleń miejska', 'slug' => 'zielen', 'icon' => 'tree-pine', 'is_active' => true], $entry->new_values);
     }
 
@@ -179,8 +174,6 @@ class AdminCategoryTest extends TestCase
         $this->assertDatabaseCount('categories', 0);
     }
 
-    // --- PATCH -------------------------------------------------------------------------------
-
     public function test_admin_can_update_a_category(): void
     {
         $category = Category::factory()->create(['name' => 'Drogi', 'slug' => 'drogi', 'icon' => 'road']);
@@ -229,7 +222,6 @@ class AdminCategoryTest extends TestCase
             ->assertJsonPath('data.is_active', false)
             ->assertJsonPath('data.reports_count', 1);
 
-        // Retired, not deleted: the report keeps its category, residents no longer see it.
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'is_active' => false]);
         $this->assertDatabaseHas('reports', ['id' => $report->id, 'category_id' => $category->id]);
         $this->getJson('/api/v1/categories')->assertOk()->assertJsonMissing(['id' => $category->id]);
@@ -326,8 +318,6 @@ class AdminCategoryTest extends TestCase
             ->assertNotFound();
     }
 
-    // --- Access ------------------------------------------------------------------------------
-
     /**
      * @return array<string, array{string}>
      */
@@ -382,8 +372,6 @@ class AdminCategoryTest extends TestCase
 
         $this->callEndpoint($endpoint, $category)->assertUnauthorized();
     }
-
-    // --- OpenAPI -----------------------------------------------------------------------------
 
     public function test_openapi_documents_the_endpoints(): void
     {

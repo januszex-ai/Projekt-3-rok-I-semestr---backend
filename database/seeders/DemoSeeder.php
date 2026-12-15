@@ -22,21 +22,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use RuntimeException;
 
-/**
- * Demo accounts and realistic data for the presentation (B070):
- * `php artisan db:seed --class=DemoSeeder` (or `php artisan menel:reset-demo` to start from scratch).
- *
- * - 1 admin (AdminSeeder, SEED_ADMIN_*), 2 officers and 3 residents (password SEED_DEMO_PASSWORD).
- * - 40 reports inside Legnica in every status, spread over the last ~2.5 months, with photos, official
- *   comments, upvotes and a consistent status history.
- *
- * Reports go through the real domain actions (SubmitReport, ChangeReportStatus, AssignReport, ResolveReport)
- * with the clock moved to each step's date, so history, audit log, `resolved_at` and photos follow exactly the
- * same rules as the API. ReportStatusChanged/ReportAssigned are faked while seeding: demo data must not notify anyone.
- *
- * Idempotent: accounts are matched by e-mail (an existing password is never overwritten) and reports are only
- * created when the demo residents have none yet. Deterministic: the same data on every run.
- */
 class DemoSeeder extends Seeder
 {
     /** @var list<array{email: string, name: string}> */
@@ -53,8 +38,6 @@ class DemoSeeder extends Seeder
     ];
 
     /**
-     * Final status => number of reports (40 in total). `rejected:accepted` = rejected after being accepted.
-     *
      * @var array<string, int>
      */
     public const STATUS_DISTRIBUTION = [
@@ -67,12 +50,9 @@ class DemoSeeder extends Seeder
         'rejected:accepted' => 2,
     ];
 
-    /** Area around the city centre (inside config('menel.bbox')) where demo reports are placed. */
     private const AREA = ['min_lat' => 51.185, 'max_lat' => 51.230, 'min_lng' => 16.120, 'max_lng' => 16.205];
 
     /**
-     * Report descriptions per category slug (user-facing, Polish).
-     *
      * @var array<string, list<string>>
      */
     private const DESCRIPTIONS = [
@@ -128,7 +108,6 @@ class DemoSeeder extends Seeder
         ],
     ];
 
-    /** Official comments posted while a report is being handled. */
     private const PROGRESS_COMMENTS = [
         'Dziękujemy za zgłoszenie. Sprawa została przekazana do właściwego wydziału.',
         'Zgłoszenie zostało zweryfikowane, prace zaplanowano na najbliższe dni.',
@@ -136,14 +115,12 @@ class DemoSeeder extends Seeder
         'Prace rozpoczęte, prosimy o ostrożność w rejonie zgłoszenia.',
     ];
 
-    /** Official comments added when resolving. */
     private const RESOLVE_COMMENTS = [
         'Usterka została usunięta. Dziękujemy za pomoc w dbaniu o miasto.',
         'Naprawa zakończona, teren został uporządkowany.',
         'Prace zakończone zgodnie z harmonogramem.',
     ];
 
-    /** Reasons shown to the author of a rejected report. */
     private const REJECTION_REASONS = [
         'Zgłoszenie dotyczy terenu prywatnego, który nie należy do miasta.',
         'To zgłoszenie jest duplikatem innego, już obsługiwanego zgłoszenia.',
@@ -151,7 +128,6 @@ class DemoSeeder extends Seeder
         'Zgłoszenie dotyczy drogi wojewódzkiej – przekazaliśmy informację zarządcy drogi.',
     ];
 
-    /** Background colour of the generated placeholder photos, per category slug. */
     private const PHOTO_COLOURS = [
         'street-lighting' => [234, 179, 8],
         'road-damage' => [87, 83, 78],
@@ -186,7 +162,6 @@ class DemoSeeder extends Seeder
         $officers = collect(self::OFFICERS)->map(fn (array $user): User => $this->account($user, UserRole::Officer, $password));
         $residents = collect(self::RESIDENTS)->map(fn (array $user): User => $this->account($user, UserRole::Resident, $password));
 
-        // Do not duplicate demo reports when db:seed runs again without migrate:fresh.
         if (Report::query()->whereIn('author_id', $residents->pluck('id'))->exists()) {
             $this->command?->info('DemoSeeder: demo reports already exist, only the accounts were updated.');
 
@@ -207,9 +182,6 @@ class DemoSeeder extends Seeder
         }
     }
 
-    /**
-     * SEED_DEMO_PASSWORD, or "password" on local/testing only; null = do not create accounts.
-     */
     public static function password(): ?string
     {
         $password = config('menel.seed_demo.password') ?: null;
@@ -259,7 +231,6 @@ class DemoSeeder extends Seeder
                 $descriptions = self::DESCRIPTIONS[$category->slug];
                 $description = $descriptions[intdiv($index, $categories->count()) % count($descriptions)];
 
-                // Older reports got further in the lifecycle; every step stays before the real "now".
                 $time = $realNow->copy()->subDays(fake()->numberBetween(12, 75))->setTime(fake()->numberBetween(7, 20), fake()->numberBetween(0, 59));
                 $this->at($time);
 
@@ -271,7 +242,7 @@ class DemoSeeder extends Seeder
                         fake()->randomFloat(7, self::AREA['min_lng'], self::AREA['max_lng']),
                     ),
                     $description,
-                    $this->photos($category->slug, $index % 3), // 0, 1 or 2 photos
+                    $this->photos($category->slug, $index % 3),
                 );
 
                 $this->upvote($report, $residents->reject(fn (User $user): bool => $user->is($author)), $index % 3, $time);
@@ -280,9 +251,6 @@ class DemoSeeder extends Seeder
         }
     }
 
-    /**
-     * Moves a submitted report to its target status through the domain actions, one step at a time.
-     */
     private function advance(Report $report, string $target, User $officer, Carbon $time, int $index): void
     {
         if ($target === 'submitted') {
@@ -338,9 +306,6 @@ class DemoSeeder extends Seeder
         );
     }
 
-    /**
-     * Moves the application clock to the given moment (timestamps, `resolved_at`, history, audit log).
-     */
     private function at(Carbon $time): Carbon
     {
         Carbon::setTestNow($time->copy());
@@ -359,9 +324,6 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Upvotes from other residents within two hours of submission, i.e. before the earliest next step (the API
-     * accepts upvotes only on open reports).
-     *
      * @param  Collection<int, User>  $voters
      */
     private function upvote(Report $report, Collection $voters, int $count, Carbon $submittedAt): void
@@ -385,10 +347,6 @@ class DemoSeeder extends Seeder
         return $photos;
     }
 
-    /**
-     * Placeholder JPEG (category colour with a label): the demo needs real images that pass the same
-     * decoding/re-encoding as uploads, without shipping binary files in the repository.
-     */
     private function photo(string $slug, string $label): UploadedFile
     {
         [$r, $g, $b] = self::PHOTO_COLOURS[$slug] ?? self::PHOTO_COLOURS['other'];
@@ -399,7 +357,7 @@ class DemoSeeder extends Seeder
         }
 
         for ($y = 0; $y < 480; $y++) {
-            $shade = 1 - $y / 960; // darker towards the bottom
+            $shade = 1 - $y / 960;
             imageline($image, 0, $y, 639, $y, (int) imagecolorallocate($image, (int) ($r * $shade), (int) ($g * $shade), (int) ($b * $shade)));
         }
 

@@ -8,10 +8,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 
-/**
- * Polish password reset e-mail with a link to the SPA (not to a Laravel page).
- * Queued, so POST /auth/forgot-password answers without waiting for SMTP.
- */
 class ResetPasswordNotification extends ResetPassword implements ShouldQueue
 {
     use Queueable;
@@ -34,9 +30,6 @@ class ResetPasswordNotification extends ResetPassword implements ShouldQueue
     }
 
     /**
-     * {FRONTEND_URL}/reset-password?token=...&email=... – the SPA shows the form and calls
-     * POST /api/v1/auth/reset-password with these values.
-     *
      * @param  User  $notifiable
      */
     protected function resetUrl($notifiable): string

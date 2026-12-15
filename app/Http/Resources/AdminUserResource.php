@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * User account in the admin panel (GET|PATCH /api/v1/admin/users). Admin-only, so it includes the e-mail.
- *
  * @mixin User
  */
 class AdminUserResource extends JsonResource
@@ -22,11 +20,8 @@ class AdminUserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            /** `resident`, `officer` or `admin`. */
             'role' => $this->role->value,
-            /** `false` = deactivated: cannot sign in (403). */
             'is_active' => $this->is_active,
-            /** Registration time (ISO 8601). */
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

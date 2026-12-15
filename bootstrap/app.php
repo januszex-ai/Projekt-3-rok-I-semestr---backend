@@ -15,7 +15,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Sanctum SPA cookie auth: requests from stateful frontend domains get session + CSRF middleware.
         $middleware->statefulApi();
 
         $middleware->alias([

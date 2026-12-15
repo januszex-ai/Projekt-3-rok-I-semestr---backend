@@ -34,8 +34,6 @@ class ReportPhotoUploadTest extends TestCase
     }
 
     /**
-     * Multipart request, as sent by the SPA.
-     *
      * @param  array<int, mixed>  $photos
      * @return TestResponse<JsonResponse>
      */
@@ -50,9 +48,6 @@ class ReportPhotoUploadTest extends TestCase
         ], ['Accept' => 'application/json']);
     }
 
-    /**
-     * A real JPEG with an EXIF APP1 segment holding a GPS position (51°12'36" N, 16°9'40" E).
-     */
     private function jpegWithGpsExif(): string
     {
         $image = imagecreatetruecolor(40, 30);
@@ -61,7 +56,6 @@ class ReportPhotoUploadTest extends TestCase
         imagejpeg($image);
         $jpeg = (string) ob_get_clean();
 
-        // Little-endian TIFF: IFD0 with a single GPSInfo pointer, then the GPS IFD and its rational values.
         $entry = fn (int $tag, int $type, int $count, string $value): string => pack('vvV', $tag, $type, $count).$value;
         $tiff = 'II'.pack('v', 42).pack('V', 8)
             .pack('v', 1).$entry(0x8825, 4, 1, pack('V', 26)).pack('V', 0)
@@ -75,7 +69,6 @@ class ReportPhotoUploadTest extends TestCase
             .pack('V*', 16, 1, 9, 1, 4000, 100);
         $app1 = "\xFF\xE1".pack('n', 2 + 6 + strlen($tiff))."Exif\0\0".$tiff;
 
-        // Insert right after the SOI marker (FFD8).
         return substr($jpeg, 0, 2).$app1.substr($jpeg, 2);
     }
 
@@ -111,7 +104,6 @@ class ReportPhotoUploadTest extends TestCase
             $this->assertMatchesRegularExpression("#^reports/{$report->id}/[0-9a-f-]{36}\\.jpg$#", $photo->path);
             Storage::disk('public')->assertExists($photo->path);
 
-            // Every format is re-encoded to JPEG with the original dimensions.
             $info = getimagesizefromstring((string) Storage::disk('public')->get($photo->path));
             $this->assertSame('image/jpeg', $info['mime'] ?? null);
             $this->assertSame($expectedSizes[$i], [$info[0], $info[1]]);
@@ -126,7 +118,6 @@ class ReportPhotoUploadTest extends TestCase
     {
         $photo = ReportPhoto::factory()->create(['path' => 'reports/7/abc.jpg']);
 
-        // Real disk config (not the fake): APP_URL/storage/... served via `storage:link`.
         Storage::forgetDisk('public');
         $this->assertSame(rtrim((string) config('app.url'), '/').'/storage/reports/7/abc.jpg', $photo->url);
     }
@@ -135,7 +126,6 @@ class ReportPhotoUploadTest extends TestCase
     {
         $upload = UploadedFile::fake()->createWithContent('gps.jpg', $this->jpegWithGpsExif());
 
-        // Sanity check: the uploaded file really carries the GPS position.
         $source = exif_read_data($upload->getRealPath());
         $this->assertIsArray($source);
         $this->assertSame('N', $source['GPSLatitudeRef'] ?? null);
@@ -273,7 +263,6 @@ class ReportPhotoUploadTest extends TestCase
         }
 
         $this->assertNoPhotosStored();
-        // The rolled-back report's own directory is gone too; only the shared parent remains.
         Storage::disk('public')->assertDirectoryEmpty('reports');
     }
 
@@ -283,11 +272,10 @@ class ReportPhotoUploadTest extends TestCase
         $report = Report::factory()->create();
         $first = ReportPhoto::factory()->for($report)->create(['uploaded_by' => $uploader->id]);
         $second = ReportPhoto::factory()->for($report)->afterFix()->create(['uploaded_by' => $uploader->id]);
-        ReportPhoto::factory()->create(); // another report's photo
+        ReportPhoto::factory()->create();
 
         $response = $this->getJson("/api/v1/reports/{$report->id}")->assertOk();
 
-        // Report and after-fix photos are listed separately (B047).
         $response->assertExactJson(['data' => array_merge($response->json('data'), [
             'photos' => [
                 ['id' => $first->id, 'type' => 'report', 'url' => Storage::disk('public')->url($first->path)],

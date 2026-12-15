@@ -18,11 +18,8 @@ class ResetPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            /** `token` from the reset link. */
             'token' => ['required', 'string'],
-            /** `email` from the reset link (case-insensitive). */
             'email' => ['required', 'string', 'email', 'max:255'],
-            /** New password, at least 8 characters; repeat it in `password_confirmation`. */
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ];
     }

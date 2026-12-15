@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The signed-in user (own account only; never used for other people's data).
- *
  * @mixin User
  */
 class UserResource extends JsonResource
@@ -22,7 +20,6 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            /** `resident`, `officer` or `admin`. */
             'role' => $this->role->value,
         ];
     }

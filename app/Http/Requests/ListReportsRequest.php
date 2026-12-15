@@ -8,9 +8,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-/**
- * Query parameters of the public map list (GET /api/v1/reports).
- */
 class ListReportsRequest extends FormRequest
 {
     public function authorize(): bool
@@ -25,30 +22,19 @@ class ListReportsRequest extends FormRequest
     {
         return [
             /**
-             * Visible map area as `minLng,minLat,maxLng,maxLat` (WGS 84, Leaflet/GeoJSON order).
-             *
              * @example 16.05,51.15,16.28,51.26
              */
             'bbox' => ['required', 'string'],
-            /** Only reports in these categories (category IDs). */
             'category' => ['sometimes', 'array'],
             'category.*' => ['integer', 'distinct', Rule::exists('categories', 'id')],
-            /**
-             * Only these statuses. Default: all public statuses except `resolved`.
-             * `rejected` reports are never public.
-             */
             'status' => ['sometimes', 'array'],
             'status.*' => ['string', 'distinct', Rule::in(self::publicStatusValues())],
-            /** Reports created on or after this day (`Y-m-d`, UTC). */
             'from' => ['sometimes', 'date_format:Y-m-d'],
-            /** Reports created on or before this day (`Y-m-d`, UTC, inclusive). */
             'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
         ];
     }
 
     /**
-     * Validate the bbox structure, ranges and ordering.
-     *
      * @return array<int, callable(Validator): void>
      */
     public function after(): array
@@ -115,8 +101,6 @@ class ListReportsRequest extends FormRequest
     }
 
     /**
-     * Statuses that may be requested publicly (everything except `rejected`).
-     *
      * @return list<string>
      */
     public static function publicStatusValues(): array
